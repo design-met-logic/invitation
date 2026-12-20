@@ -36,13 +36,16 @@
   // (unless the guest has paused it)
   music.addEventListener("ended", () => { if (ctx && !rsvp.hidden && !userPaused) startMusic(); });
 
-  /* ---------------- pause / play (film first, then the RSVP music) ---------------- */
-  const ppBtn = $("ppBtn");
-  let userPaused = false, musicStarted = false;
+  /* ---------------- pause / play: a tap anywhere (film first, then the RSVP music) ---------------- */
+  const flash = $("ppFlash"), ppStatus = $("ppStatus");
+  let userPaused = false, musicStarted = false, flashTimer = 0;
   function setPP(paused) {
     userPaused = paused;
-    ppBtn.classList.toggle("is-paused", paused);
-    ppBtn.setAttribute("aria-label", paused ? "Play" : "Pause");
+    // show a soft pause / play mark in the middle, then let it fade away
+    flash.classList.toggle("is-paused", paused);
+    flash.classList.remove("on"); void flash.offsetWidth; flash.classList.add("on");
+    clearTimeout(flashTimer); flashTimer = setTimeout(() => flash.classList.remove("on"), 900);
+    ppStatus.textContent = paused ? "Paused" : "Playing";
   }
   function togglePlayback() {
     if (!rsvpShown) {                           // the film is on screen
@@ -56,8 +59,20 @@
       } else { music.pause(); setPP(true); }
     }
   }
-  ppBtn.addEventListener("click", togglePlayback);
-  video.addEventListener("click", togglePlayback);   // tapping the film also pauses it
+  // film: any tap except "Skip to RSVP"
+  film.addEventListener("click", e => { if (!e.target.closest("button")) togglePlayback(); });
+  // RSVP: taps on the open paper only, never on the form or the thank-you note
+  rsvp.addEventListener("click", e => {
+    if (e.target.closest("form, .thanks, a, button, input, select, textarea, label")) return;
+    if (window.getSelection && String(window.getSelection())) return;   // selecting text, not tapping
+    togglePlayback();
+  });
+  // keyboard: the space bar does the same, unless typing in the form
+  document.addEventListener("keydown", e => {
+    if (e.key !== " " || (!opening.hidden && !opening.classList.contains("leaving"))) return;
+    if (e.target.closest && e.target.closest("form, button, a, input, select, textarea")) return;
+    e.preventDefault(); togglePlayback();
+  });
 
   /* ---------------- flow: opening -> film -> RSVP ---------------- */
   function playFilm() {
@@ -65,7 +80,6 @@
     opening.classList.add("leaving");
     film.hidden = false;
     video.muted = false;
-    ppBtn.hidden = false;
     video.play().then(() => film.classList.add("playing")).catch(() => {
       // sound blocked: play muted rather than not at all
       video.muted = true;
@@ -91,7 +105,6 @@
       requestAnimationFrame(step);
     }
     if (ctx && !userPaused) startMusic();     // stays quiet if the guest paused the film
-    if (!ctx) ppBtn.hidden = true;            // no music to control
     requestAnimationFrame(() => requestAnimationFrame(() => rsvp.classList.add("shown")));
     setTimeout(() => { film.hidden = true; }, 2200);
   }

@@ -44,18 +44,19 @@ body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--serif);
 .film.playing .skip{opacity:.6}
 .skip:hover,.skip:focus-visible{opacity:1;text-decoration:underline;text-underline-offset:3px}
 
-/* ---------- pause / play ---------- */
-.pp{position:absolute;z-index:5;top:3.4cqw;right:3.4cqw;width:max(40px,9.5cqw);height:max(40px,9.5cqw);
-  display:grid;place-items:center;padding:0;cursor:pointer;border-radius:50%;
-  background:rgba(251,240,230,.55);border:1px solid var(--line);color:var(--gold-deep);
-  -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);
-  opacity:.75;transition:opacity .4s,background-color .4s;animation:rise 1.2s 1.4s ease both}
-.pp:hover,.pp:focus-visible{opacity:1;background:rgba(253,245,237,.8)}
-.pp:focus-visible{outline:1px solid var(--gold-deep);outline-offset:3px}
-.pp svg{width:56%;height:56%;fill:currentColor}
-.pp .i-play,.pp.is-paused .i-pause{display:none}
-.pp.is-paused .i-play{display:inline}
-.film video{cursor:pointer}
+/* ---------- pause / play mark (tap anywhere) ---------- */
+.pp-flash{position:absolute;z-index:5;left:50%;top:50%;width:max(56px,16cqw);height:max(56px,16cqw);
+  margin:calc(max(56px,16cqw)/-2) 0 0 calc(max(56px,16cqw)/-2);display:grid;place-items:center;border-radius:50%;
+  background:rgba(251,240,230,.6);border:1px solid var(--line);color:var(--gold-deep);
+  -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);pointer-events:none;
+  opacity:0;transform:scale(.92);transition:opacity .7s ease,transform .7s ease}
+.pp-flash.on{opacity:.85;transform:none;transition-duration:.15s}
+.pp-flash svg{width:52%;height:52%;fill:currentColor}
+/* shows what just happened: pause when pausing, play when resuming */
+.pp-flash .i-pause,.pp-flash.is-paused .i-play{display:none}
+.pp-flash.is-paused .i-pause{display:inline}
+.film{cursor:pointer}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
 /* ---------- RSVP ---------- */
 .rsvp{background:url(assets/paper.jpg) center/100% 100% no-repeat;opacity:0;transition:opacity 1.8s ease}
