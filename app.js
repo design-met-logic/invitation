@@ -23,6 +23,7 @@
   }
   function startMusic() {
     if (!ctx) return;
+    musicStarted = true;
     ctx.resume && ctx.resume();
     music.currentTime = 0;
     music.play().catch(() => {});
@@ -32,7 +33,31 @@
     gain.gain.linearRampToValueAtTime(MUSIC_VOLUME, t + 2.5);
   }
   // when the track finishes, it begins again softly so the page is never silent
-  music.addEventListener("ended", () => { if (ctx && !rsvp.hidden) startMusic(); });
+  // (unless the guest has paused it)
+  music.addEventListener("ended", () => { if (ctx && !rsvp.hidden && !userPaused) startMusic(); });
+
+  /* ---------------- pause / play (film first, then the RSVP music) ---------------- */
+  const ppBtn = $("ppBtn");
+  let userPaused = false, musicStarted = false;
+  function setPP(paused) {
+    userPaused = paused;
+    ppBtn.classList.toggle("is-paused", paused);
+    ppBtn.setAttribute("aria-label", paused ? "Play" : "Pause");
+  }
+  function togglePlayback() {
+    if (!rsvpShown) {                           // the film is on screen
+      if (video.paused) { video.play().catch(() => {}); setPP(false); }
+      else { video.pause(); setPP(true); }
+    } else if (ctx) {                           // the RSVP music
+      if (userPaused) {
+        setPP(false);
+        if (!musicStarted || music.ended) startMusic();
+        else { ctx.resume && ctx.resume(); music.play().catch(() => {}); }
+      } else { music.pause(); setPP(true); }
+    }
+  }
+  ppBtn.addEventListener("click", togglePlayback);
+  video.addEventListener("click", togglePlayback);   // tapping the film also pauses it
 
   /* ---------------- flow: opening -> film -> RSVP ---------------- */
   function playFilm() {
@@ -40,6 +65,7 @@
     opening.classList.add("leaving");
     film.hidden = false;
     video.muted = false;
+    ppBtn.hidden = false;
     video.play().then(() => film.classList.add("playing")).catch(() => {
       // sound blocked: play muted rather than not at all
       video.muted = true;
@@ -64,7 +90,8 @@
       };
       requestAnimationFrame(step);
     }
-    if (ctx) startMusic();
+    if (ctx && !userPaused) startMusic();     // stays quiet if the guest paused the film
+    if (!ctx) ppBtn.hidden = true;            // no music to control
     requestAnimationFrame(() => requestAnimationFrame(() => rsvp.classList.add("shown")));
     setTimeout(() => { film.hidden = true; }, 2200);
   }

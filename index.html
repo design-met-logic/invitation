@@ -88,6 +88,14 @@
     </div>
   </section>
 
+  <!-- pause / play for the film and the music; appears once something is playing -->
+  <button class="pp" id="ppBtn" type="button" aria-label="Pause" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <g class="i-pause"><rect x="8" y="6.5" width="2.2" height="11" rx=".6"/><rect x="13.8" y="6.5" width="2.2" height="11" rx=".6"/></g>
+      <path class="i-play" d="M9 6.6v10.8a.6.6 0 0 0 .9.5l8.3-5.4a.6.6 0 0 0 0-1L9.9 6.1a.6.6 0 0 0-.9.5z"/>
+    </svg>
+  </button>
+
 </main>
 <audio id="music" src="assets/music.mp3" preload="auto"></audio>
 <script src="config.js"></script>
