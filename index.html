@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#fbe9dc">
+<title>Samuvel &amp; Priyanka</title>
+<meta name="description" content="Wedding invitation and RSVP">
+<meta name="robots" content="noindex">
+<link rel="preload" href="assets/fonts/PinyonScript.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/EBGaramond.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/paper.jpg" as="image">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="stage" id="stage">
+
+  <!-- 1. Opening: a tap is needed so the film can play with sound -->
+  <section class="layer opening" id="opening">
+    <button class="open-btn" id="openBtn" type="button">
+      <span class="names">Samuvel <span class="amp">&amp;</span> Priyanka</span>
+      <span class="tap">Tap to open your invitation</span>
+    </button>
+  </section>
+
+  <!-- 2. The invitation film (opening, family, celebration, dress code) -->
+  <section class="layer film" id="film" hidden>
+    <video id="video" src="assets/invitation.mp4" poster="assets/poster.jpg" playsinline webkit-playsinline preload="auto"></video>
+    <button class="skip" id="skipBtn" type="button">Skip to RSVP</button>
+  </section>
+
+  <!-- 3. RSVP, written directly on the watercolor paper -->
+  <section class="layer rsvp" id="rsvp" hidden aria-labelledby="rsvpTitle">
+    <div class="sheet" id="sheet">
+      <h1 class="script reveal r1" id="rsvpTitle">Your Presence Is Our&nbsp;Blessing</h1>
+      <p class="lede reveal r2">We would be delighted to celebrate<br>our special day with you.</p>
+
+      <form id="form" class="reveal r3" novalidate>
+        <div class="field">
+          <label for="fullName">Full name</label>
+          <input id="fullName" name="fullName" type="text" autocomplete="name" maxlength="120" required>
+          <p class="err" id="errName" hidden>Please tell us your name.</p>
+        </div>
+
+        <fieldset class="field" id="attendSet">
+          <legend>Will you be joining us?</legend>
+          <div class="choices">
+            <label class="choice"><input type="radio" name="attending" id="attYes" value="yes"><span class="dot"></span>Joyfully accepts</label>
+            <label class="choice"><input type="radio" name="attending" id="attNo" value="no"><span class="dot"></span>Regretfully declines</label>
+          </div>
+          <p class="err" id="errAttend" hidden>Please let us know if you can join us.</p>
+        </fieldset>
+
+        <div class="accept-only" id="acceptOnly">
+          <div class="field">
+            <label for="guests">Number of guests attending <span class="soft">(including yourself)</span></label>
+            <div class="select-wrap">
+              <select id="guests" name="guests">
+                <option value="" selected disabled>Please choose</option>
+              </select>
+            </div>
+            <p class="err" id="errGuests" hidden>Please choose how many guests will attend, including yourself.</p>
+          </div>
+          <div class="field">
+            <label for="dietary">Dietary requirements <span class="soft">(optional)</span></label>
+            <input id="dietary" name="dietary" type="text" maxlength="500">
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="note">A message for the couple <span class="soft">(optional)</span></label>
+          <textarea id="note" name="note" rows="2" maxlength="2000"></textarea>
+        </div>
+
+        <!-- left empty by people, filled in by spam bots -->
+        <input class="hp" id="website" name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+        <p class="err form-err" id="errSend" role="alert" hidden></p>
+        <button class="send" id="sendBtn" type="submit">Send RSVP</button>
+      </form>
+
+      <div class="thanks" id="thanks" hidden tabindex="-1">
+        <p class="script thanks-title">Thank you</p>
+        <p class="lede" id="thanksText"></p>
+      </div>
+
+      <p class="signoff reveal r4">With love,<br><span class="couple">Samuvel &amp; Priyanka</span></p>
+    </div>
+  </section>
+
+</main>
+<audio id="music" src="assets/music.mp3" preload="auto"></audio>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

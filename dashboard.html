@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>RSVP replies</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  body{display:block;overflow:auto;background:var(--paper) url(assets/paper.jpg) center top/cover fixed;min-height:100vh}
+  .wrap{max-width:980px;margin:0 auto;padding:28px 18px 60px}
+  h1{font:400 clamp(40px,8vw,56px)/1.1 var(--script);color:var(--gold);text-align:center;margin:8px 0 18px}
+  .bar{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;margin-bottom:18px}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:0 0 22px}
+  .stat{border:1px solid var(--line);background:rgba(255,249,241,.55);padding:14px 10px;text-align:center}
+  .stat b{display:block;font:500 40px/1 var(--serif);color:var(--ink)}
+  .stat span{font-size:15px;color:var(--ink-soft)}
+  .stat.key{border-color:var(--gold-deep)} .stat.key b{color:var(--gold-deep)}
+  table{width:100%;border-collapse:collapse;background:rgba(255,249,241,.55);font-size:16px}
+  th,td{padding:10px;border-bottom:1px solid rgba(163,133,90,.35);text-align:left;vertical-align:top}
+  th{font-weight:500;color:var(--ink-soft);white-space:nowrap}
+  td.n{text-align:center}
+  .yes{color:#4f6b3e}.no{color:#9b4a3c}
+  .btn{font:500 14px var(--serif);letter-spacing:.12em;text-transform:uppercase;min-height:44px;padding:0 18px;cursor:pointer;
+       border:1px solid var(--gold-deep);background:var(--gold);color:#fffaf2;border-radius:1px}
+  .btn.ghost{background:transparent;color:var(--gold-deep)}
+  .btn.del{min-height:36px;padding:0 10px;font-size:12px}
+  #login{max-width:360px;margin:30px auto;display:grid;gap:12px}
+  #login label{margin:0}
+  .muted{color:var(--ink-soft);font-style:italic;text-align:center}
+  .scroll{overflow-x:auto}
+  @media(max-width:640px){
+    thead{display:none} tr{display:grid;padding:8px 0;border-bottom:1px solid rgba(163,133,90,.35)}
+    td{border:0;padding:3px 10px} td.n{text-align:left}
+    td::before{content:attr(data-l) ": ";color:var(--ink-soft)}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>RSVP Replies</h1>
+
+  <form id="login" hidden>
+    <p class="muted">Private. Sign in with the couple’s account.</p>
+    <label for="email">Email</label><input id="email" type="text" autocomplete="username" inputmode="email" required>
+    <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required>
+    <p class="err" id="loginErr" hidden></p>
+    <button class="btn" type="submit">Sign in</button>
+  </form>
+
+  <div id="board" hidden>
+    <div class="stats" id="stats"></div>
+    <div class="bar">
+      <button class="btn ghost" id="refresh" type="button">Refresh</button>
+      <button class="btn ghost" id="csv" type="button">Download CSV</button>
+      <button class="btn ghost" id="out" type="button">Sign out</button>
+    </div>
+    <p class="muted" id="who"></p>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Received</th><th>Name</th><th>Reply</th><th>Guests</th><th>Dietary</th><th>Message</th><th></th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </div>
+  <p class="muted" id="status"></p>
+</div>
+<script src="config.js"></script>
+<script src="assets/vendor/supabase.js"></script>
+<script>
+{
+  const cfg = window.WEDDING_CONFIG || {}, $ = id => document.getElementById(id);
+  const status = t => ($("status").textContent = t || "");
+  if (!cfg.supabaseUrl || !cfg.supabaseAnonKey) { status("Add the Supabase URL and key to config.js first."); throw 0; }
+  const sb = supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey);
+  const table = cfg.table || "rsvps";
+  let data = [];
+
+  const fmt = d => new Date(d).toLocaleString(undefined, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+  function td(label, text, cls) { const c = document.createElement("td"); c.dataset.l = label; c.textContent = text ?? ""; if (cls) c.className = cls; return c; }
+
+  function render() {
+    const acc = data.filter(r => r.attending), dec = data.filter(r => !r.attending);
+    const guests = acc.reduce((s, r) => s + (r.guest_count || 0), 0);
+    $("stats").innerHTML = "";
+    [["Guests attending", guests, "key"], ["Accepted", acc.length], ["Declined", dec.length], ["Replies", data.length]]
+      .forEach(([l, n, k]) => { const d = document.createElement("div"); d.className = "stat " + (k || ""); const b = document.createElement("b"); b.textContent = n; const s = document.createElement("span"); s.textContent = l; d.append(b, s); $("stats").append(d); });
+    const tb = $("rows"); tb.innerHTML = "";
+    if (!data.length) { const tr = document.createElement("tr"); tr.append(td("", "No replies yet.")); tb.append(tr); }
+    for (const r of data) {
+      const tr = document.createElement("tr");
+      tr.append(td("Received", fmt(r.created_at)), td("Name", r.full_name),
+        td("Reply", r.attending ? "Accepts" : "Declines", r.attending ? "yes" : "no"),
+        td("Guests", r.attending ? r.guest_count : "–", "n"), td("Dietary", r.dietary_requirements), td("Message", r.message));
+      const c = document.createElement("td"); const x = document.createElement("button");
+      x.className = "btn ghost del"; x.type = "button"; x.textContent = "Remove";
+      x.onclick = async () => {
+        if (x.dataset.sure !== "1") { x.dataset.sure = "1"; x.textContent = "Tap again to remove"; return; }
+        const { error } = await sb.from(table).delete().eq("id", r.id);
+        if (error) status("Couldn’t remove that reply: " + error.message); else load();
+      };
+      c.append(x); tr.append(c); tb.append(tr);
+    }
+  }
+
+  async function load() {
+    status("Loading…");
+    const { data: rows, error } = await sb.from(table).select("*").order("created_at", { ascending: false });
+    if (error) { status("Couldn’t load replies: " + error.message); return; }
+    data = rows || [];
+    status(data.length ? "" : "");
+    if (!data.length) status("If you expected replies, check that your email is in the rsvp_admins table.");
+    render();
+  }
+
+  async function show() {
+    const { data: { session } } = await sb.auth.getSession();
+    $("login").hidden = !!session; $("board").hidden = !session;
+    if (session) { $("who").textContent = "Signed in as " + session.user.email; load(); } else status("");
+  }
+
+  $("login").addEventListener("submit", async e => {
+    e.preventDefault(); $("loginErr").hidden = true;
+    const { error } = await sb.auth.signInWithPassword({ email: $("email").value.trim(), password: $("pw").value });
+    if (error) { $("loginErr").textContent = error.message; $("loginErr").hidden = false; return; }
+    $("pw").value = ""; show();
+  });
+  $("out").onclick = async () => { await sb.auth.signOut(); data = []; show(); };
+  $("refresh").onclick = load;
+  $("csv").onclick = () => {
+    const q = v => '"' + String(v ?? "").replace(/"/g, '""') + '"';
+    const lines = [["Received", "Name", "Attending", "Guests", "Dietary", "Message"].map(q).join(",")]
+      .concat(data.map(r => [r.created_at, r.full_name, r.attending ? "yes" : "no", r.guest_count, r.dietary_requirements, r.message].map(q).join(",")));
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob(["\ufeff" + lines.join("\n")], { type: "text/csv" }));
+    a.download = "rsvp-replies.csv"; a.click();
+  };
+  show();
+}
+</script>
+</body>
+</html>
