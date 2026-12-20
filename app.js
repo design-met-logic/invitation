@@ -2,71 +2,28 @@
   const cfg = window.WEDDING_CONFIG || {};
   const $ = id => document.getElementById(id);
   const opening = $("opening"), film = $("film"), video = $("video"), rsvp = $("rsvp");
-  const music = $("music"), form = $("form"), sheet = $("sheet");
+  const form = $("form"), sheet = $("sheet");
   const params = new URLSearchParams(location.search);
   const DEMO = params.has("demo") || cfg.demo === true; // ?demo shows the confirmation without saving
-  const MUSIC_VOLUME = 0.55;                    // RSVP music sits a little under the film's level
 
-  /* ---------------- music (Web Audio so fades also work on iPhone) ---------------- */
-  let ctx = null, gain = null;
-  function unlockAudio() {
-    try {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC || ctx) return;
-      ctx = new AC();
-      gain = ctx.createGain();
-      gain.gain.value = 0;
-      ctx.createMediaElementSource(music).connect(gain).connect(ctx.destination);
-      // play silently once inside the tap so the browser allows it later
-      music.play().then(() => { music.pause(); music.currentTime = 0; }).catch(() => {});
-    } catch (e) { ctx = null; }
-  }
-  function startMusic() {
-    if (!ctx) return;
-    musicStarted = true;
-    ctx.resume && ctx.resume();
-    music.currentTime = 0;
-    music.play().catch(() => {});
-    const t = ctx.currentTime;
-    gain.gain.cancelScheduledValues(t);
-    gain.gain.setValueAtTime(0, t);
-    gain.gain.linearRampToValueAtTime(MUSIC_VOLUME, t + 2.5);
-  }
-  // when the track finishes, it begins again softly so the page is never silent
-  // (unless the guest has paused it)
-  music.addEventListener("ended", () => { if (ctx && !rsvp.hidden && !userPaused) startMusic(); });
-
-  /* ---------------- pause / play: a tap anywhere (film first, then the RSVP music) ---------------- */
+  /* ---------------- pause / play: a tap anywhere on the film ---------------- */
   const flash = $("ppFlash"), ppStatus = $("ppStatus");
-  let userPaused = false, musicStarted = false, flashTimer = 0;
+  let flashTimer = 0;
   function setPP(paused) {
-    userPaused = paused;
     // show a soft pause / play mark in the middle, then let it fade away
     flash.classList.toggle("is-paused", paused);
     flash.classList.remove("on"); void flash.offsetWidth; flash.classList.add("on");
     clearTimeout(flashTimer); flashTimer = setTimeout(() => flash.classList.remove("on"), 900);
     ppStatus.textContent = paused ? "Paused" : "Playing";
   }
+  // the RSVP page is quiet (no music), so only the film can be paused
   function togglePlayback() {
-    if (!rsvpShown) {                           // the film is on screen
-      if (video.paused) { video.play().catch(() => {}); setPP(false); }
-      else { video.pause(); setPP(true); }
-    } else if (ctx) {                           // the RSVP music
-      if (userPaused) {
-        setPP(false);
-        if (!musicStarted || music.ended) startMusic();
-        else { ctx.resume && ctx.resume(); music.play().catch(() => {}); }
-      } else { music.pause(); setPP(true); }
-    }
+    if (rsvpShown) return;
+    if (video.paused) { video.play().catch(() => {}); setPP(false); }
+    else { video.pause(); setPP(true); }
   }
   // film: any tap except "Skip to RSVP"
   film.addEventListener("click", e => { if (!e.target.closest("button")) togglePlayback(); });
-  // RSVP: taps on the open paper only, never on the form or the thank-you note
-  rsvp.addEventListener("click", e => {
-    if (e.target.closest("form, .thanks, a, button, input, select, textarea, label")) return;
-    if (window.getSelection && String(window.getSelection())) return;   // selecting text, not tapping
-    togglePlayback();
-  });
   // keyboard: the space bar does the same, unless typing in the form
   document.addEventListener("keydown", e => {
     if (e.key !== " " || (!opening.hidden && !opening.classList.contains("leaving"))) return;
@@ -76,7 +33,6 @@
 
   /* ---------------- flow: opening -> film -> RSVP ---------------- */
   function playFilm() {
-    unlockAudio();
     opening.classList.add("leaving");
     film.hidden = false;
     video.muted = false;
@@ -104,7 +60,6 @@
       };
       requestAnimationFrame(step);
     }
-    if (ctx && !userPaused) startMusic();     // stays quiet if the guest paused the film
     requestAnimationFrame(() => requestAnimationFrame(() => rsvp.classList.add("shown")));
     setTimeout(() => { film.hidden = true; }, 2200);
   }

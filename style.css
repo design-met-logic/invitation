@@ -1,4 +1,4 @@
-@font-face{font-family:"Pinyon Script";src:url(assets/fonts/PinyonScript.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Great Vibes";src:url(assets/fonts/GreatVibes.woff2) format("woff2");font-display:swap}
 @font-face{font-family:"EB Garamond";src:url(assets/fonts/EBGaramond.woff2) format("woff2");font-weight:400 800;font-display:swap}
 @font-face{font-family:"EB Garamond";src:url(assets/fonts/EBGaramond-Italic.woff2) format("woff2");font-style:italic;font-display:swap}
 
@@ -11,7 +11,7 @@
   --field:rgba(255,249,241,.38);
   --paper:#fbe9dc;
   --serif:"EB Garamond",Garamond,"Cormorant Garamond","Times New Roman",serif;
-  --script:"Pinyon Script","Snell Roundhand","Apple Chancery",cursive;
+  --script:"Great Vibes","Snell Roundhand","Apple Chancery",cursive;
   color-scheme:light;
 }
 *{box-sizing:border-box;min-width:0}
@@ -57,28 +57,27 @@ body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--serif);
 /* ---------- RSVP ---------- */
 .rsvp{background:url(assets/paper.jpg) center/100% 100% no-repeat;opacity:0;transition:opacity 1.8s ease}
 .rsvp.shown{opacity:1}
-/* scrolls on short screens; the paper and flowers stay put */
+/* One screen: every block (heading, words, each question, button, sign-off) is a direct item
+   of one column, spaced evenly by space-between. It only scrolls if a screen is too short. */
 .sheet{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
-  padding:12cqw 12.5cqw 15cqw;
-  -webkit-mask-image:linear-gradient(transparent,#000 7cqw,#000 calc(100% - 10cqw),transparent);mask-image:linear-gradient(transparent,#000 7cqw,#000 calc(100% - 10cqw),transparent);text-align:center;scrollbar-width:none;
-  display:flex;flex-direction:column}
+  padding:12cqw 11cqw 9cqw;text-align:center;scrollbar-width:none;
+  display:flex;flex-direction:column;justify-content:space-between;gap:1.6cqw}
 .sheet::-webkit-scrollbar{display:none}
-.sheet>*{flex:none}
-.sheet>.signoff{margin-top:auto}
+.sheet>*{flex:none;margin:0}
+form,.accept-only{display:contents}
 
-.script{font-family:var(--script);font-weight:400;color:var(--gold);margin:0}
-h1.script{font-size:9.8cqw;line-height:1.08;margin:0 auto;max-width:15ch;letter-spacing:.005em}
-.lede{font-size:max(14px,3.75cqw);line-height:1.5;margin:2.6cqw 0 0;color:var(--ink)}
+/* heading in the spaced serif capitals of the names on the invitation */
+.heading{font:600 5.5cqw/1.4 var(--serif);letter-spacing:.17em;text-transform:uppercase;color:var(--ink);margin:0;padding-left:.17em}
+.lede{font-size:max(14px,3.75cqw);line-height:1.5;margin:0;color:var(--ink)}
 
-form{margin-top:4.6cqw;text-align:left}
-.field{margin:0 0 3.3cqw;padding:0;border:0}
-label,legend{display:block;font-size:max(13px,3.35cqw);letter-spacing:.02em;color:var(--ink);margin:0 0 1cqw;padding:0;line-height:1.35}
+.field{margin:0;padding:0;border:0;text-align:left;min-width:0}
+label,legend{display:block;font-size:max(13px,3.35cqw);letter-spacing:.02em;color:var(--ink);margin:0 0 1.2cqw;padding:0;line-height:1.3}
 .soft{color:var(--ink-soft);font-style:italic;letter-spacing:0}
 
 input[type=text],select,textarea{width:100%;font:max(16px,3.7cqw)/1.3 var(--serif);color:var(--ink);
   background:var(--field);border:1px solid var(--line);border-radius:1px;padding:1.7cqw 2.4cqw;
   min-height:44px;outline:none;box-shadow:none;-webkit-appearance:none;appearance:none;transition:border-color .3s,background-color .3s}
-textarea{resize:vertical;height:calc(44px + 1.3em);min-height:44px;display:block}
+textarea{resize:none;height:44px;min-height:44px;display:block;overflow:auto}
 input[type=text]:focus,select:focus,textarea:focus{border-color:var(--gold-deep);background:rgba(255,250,244,.6)}
 .select-wrap{position:relative}
 .select-wrap::after{content:"";position:absolute;right:3.2cqw;top:50%;width:1.6cqw;height:1.6cqw;min-width:6px;min-height:6px;
@@ -86,8 +85,8 @@ input[type=text]:focus,select:focus,textarea:focus{border-color:var(--gold-deep)
 select{padding-right:9cqw;cursor:pointer}
 select:invalid,select option[value=""]{color:var(--ink-soft)}
 
-.choices{display:flex;flex-wrap:wrap;column-gap:7cqw}
-.choice{display:flex;align-items:center;gap:2.6cqw;min-height:44px;margin:0;cursor:pointer;font-size:max(15px,3.7cqw);letter-spacing:0}
+.choices{display:flex;flex-wrap:nowrap;justify-content:space-between;column-gap:3cqw}
+.choice{display:flex;align-items:center;gap:2.2cqw;min-height:44px;margin:0;cursor:pointer;font-size:max(14px,3.7cqw);letter-spacing:0;white-space:nowrap}
 .choice input{position:absolute;opacity:0;pointer-events:none}
 .dot{flex:none;width:max(16px,4cqw);height:max(16px,4cqw);border:1px solid var(--line);border-radius:50%;display:grid;place-items:center;background:var(--field);transition:border-color .3s}
 .dot::after{content:"";width:46%;height:46%;border-radius:50%;background:var(--gold);transform:scale(0);transition:transform .35s ease}
@@ -96,16 +95,15 @@ select:invalid,select option[value=""]{color:var(--ink-soft)}
 .choice input:focus-visible+.dot{outline:1px solid var(--gold-deep);outline-offset:3px}
 
 /* guest count + dietary fold away when declining */
-.accept-only{animation:rise .8s ease both}
 .accept-only.closed{display:none}
 
-.err{color:#9b4a3c;font-style:italic;font-size:max(13px,3.2cqw);margin:1.2cqw 0 0}
-.form-err{text-align:center;margin:0 0 3cqw}
+.err{color:#9b4a3c;font-style:italic;font-size:max(13px,3.2cqw);margin:1cqw 0 0}
+.form-err{text-align:center;margin:0}
 .field.invalid input,.field.invalid select{border-color:#b07062}
 
 .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
 
-.send{display:block;margin:4.6cqw auto 0;min-height:44px;padding:2.6cqw 9cqw;cursor:pointer;
+.send{display:block;margin:0 auto;min-height:44px;padding:2.6cqw 9cqw;cursor:pointer;
   font:500 max(13px,3.3cqw) var(--serif);letter-spacing:.24em;text-transform:uppercase;
   color:#fffaf2;background:var(--gold);border:1px solid var(--gold-deep);border-radius:1px;
   box-shadow:inset 0 0 0 3px var(--gold),inset 0 0 0 4px rgba(255,248,236,.55);transition:background-color .3s}
@@ -113,15 +111,21 @@ select:invalid,select option[value=""]{color:var(--ink-soft)}
 .send:focus-visible{outline:1px solid var(--gold-deep);outline-offset:3px}
 .send:disabled{cursor:default;opacity:.7}
 
-.thanks{margin-top:auto;padding-top:8cqw;outline:none;animation:rise 1.6s ease both}
-.thanks-title{font-size:13cqw;line-height:1}
-.signoff{font-size:max(14px,3.6cqw);font-style:italic;line-height:1.7;margin:6.5cqw 0 0;color:var(--ink)}
-.couple{font-style:normal;letter-spacing:.2em;text-transform:uppercase;font-size:.92em}
-.form-done{transition:opacity .8s ease;opacity:0}
+.thanks{outline:none;animation:rise 1.6s ease both}
+.script{font-family:var(--script);font-weight:400;color:var(--ink);margin:0}
+.thanks-title{font-size:13cqw;line-height:1.1}
+/* "With love," in the script of "weds" on the invitation */
+.signoff{margin:0;color:var(--ink);display:grid;justify-items:center;gap:.6cqw}
+.love{font:400 8.4cqw/1.05 var(--script)}
+.couple{font-size:max(13px,3.4cqw);letter-spacing:.2em;text-transform:uppercase;padding-left:.2em}
 
-/* staged entrance: heading, then words, then the form */
-.reveal{opacity:0;transform:translateY(1.4cqw)}
-.rsvp.shown .reveal{animation:rise 1.4s ease forwards}
+/* staged entrance: heading, then words, then each part of the form, then the sign-off */
+.reveal,form>*,.accept-only>*{opacity:0;transform:translateY(1.4cqw)}
+.rsvp.shown .reveal,.rsvp.shown form>*,.rsvp.shown .accept-only>*{animation:rise 1.4s ease forwards}
+.rsvp.shown form>*,.rsvp.shown .accept-only>*{animation-delay:3.4s}
+.form-done>*,.form-done .accept-only>*{animation:fade-away .8s ease forwards!important}
+@keyframes fade-away{from{opacity:1}to{opacity:0}}
+.hp{opacity:0!important;animation:none!important}
 .rsvp.shown .r1{animation-delay:1.2s;animation-duration:2s}
 .rsvp.shown .r2{animation-delay:2.6s}
 .rsvp.shown .r3{animation-delay:3.4s}

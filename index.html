@@ -35,7 +35,7 @@
 <meta name="twitter:image:alt" content="Samuvel weds Priyanka, January 10, 2027, San Francisco, California">
 
 <meta name="robots" content="noindex">
-<link rel="preload" href="assets/fonts/PinyonScript.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/GreatVibes.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/EBGaramond.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/cover.jpg" as="image">
 <link rel="preload" href="assets/paper.jpg" as="image">
@@ -74,10 +74,10 @@
   <!-- 3. RSVP, written directly on the watercolor paper -->
   <section class="layer rsvp" id="rsvp" hidden aria-labelledby="rsvpTitle">
     <div class="sheet" id="sheet">
-      <h1 class="script reveal r1" id="rsvpTitle">Your Presence Is Our&nbsp;Blessing</h1>
+      <h1 class="heading reveal r1" id="rsvpTitle">Your Presence Is<br>Our Blessing</h1>
       <p class="lede reveal r2">We would be delighted to celebrate<br>our special day with you.</p>
 
-      <form id="form" class="reveal r3" novalidate>
+      <form id="form" novalidate>
         <div class="field">
           <label for="fullName">Full name</label>
           <input id="fullName" name="fullName" type="text" autocomplete="name" maxlength="120" required>
@@ -111,7 +111,7 @@
 
         <div class="field">
           <label for="note">A message for the couple <span class="soft">(optional)</span></label>
-          <textarea id="note" name="note" rows="2" maxlength="2000"></textarea>
+          <textarea id="note" name="note" rows="1" maxlength="2000"></textarea>
         </div>
 
         <!-- left empty by people, filled in by spam bots -->
@@ -126,7 +126,7 @@
         <p class="lede" id="thanksText"></p>
       </div>
 
-      <p class="signoff reveal r4">With love,<br><span class="couple">Samuvel &amp; Priyanka</span></p>
+      <p class="signoff reveal r4"><span class="love">With love,</span><span class="couple">Samuvel &amp; Priyanka</span></p>
     </div>
   </section>
 
@@ -140,7 +140,6 @@
   <p class="sr-only" id="ppStatus" role="status"></p>
 
 </main>
-<audio id="music" src="assets/music.mp3" preload="auto"></audio>
 <script src="config.js?v=chapel2"></script>
 <script src="app.js?v=chapel2"></script>
 </body>
