@@ -130,7 +130,7 @@
       full_name: name,
       attending: att,
       guest_count: att ? count : 0,                       // includes the person replying
-      dietary_requirements: att ? ($("dietary").value.trim() || null) : null,
+      dietary_requirements: null,                         // no longer asked; column kept for the database
       message: $("note").value.trim() || null
     };
 

@@ -1,4 +1,3 @@
-@font-face{font-family:"Great Vibes";src:url(assets/fonts/GreatVibes.woff2) format("woff2");font-display:swap}
 @font-face{font-family:"EB Garamond";src:url(assets/fonts/EBGaramond.woff2) format("woff2");font-weight:400 800;font-display:swap}
 @font-face{font-family:"EB Garamond";src:url(assets/fonts/EBGaramond-Italic.woff2) format("woff2");font-style:italic;font-display:swap}
 
@@ -11,7 +10,6 @@
   --field:rgba(255,249,241,.38);
   --paper:#fbe9dc;
   --serif:"EB Garamond",Garamond,"Cormorant Garamond","Times New Roman",serif;
-  --script:"Great Vibes","Snell Roundhand","Apple Chancery",cursive;
   color-scheme:light;
 }
 *{box-sizing:border-box;min-width:0}
@@ -94,7 +92,7 @@ select:invalid,select option[value=""]{color:var(--ink-soft)}
 .choice input:checked+.dot::after{transform:scale(1)}
 .choice input:focus-visible+.dot{outline:1px solid var(--gold-deep);outline-offset:3px}
 
-/* guest count + dietary fold away when declining */
+/* guest count folds away when declining */
 .accept-only.closed{display:none}
 
 .err{color:#9b4a3c;font-style:italic;font-size:max(13px,3.2cqw);margin:1cqw 0 0}
@@ -112,11 +110,10 @@ select:invalid,select option[value=""]{color:var(--ink-soft)}
 .send:disabled{cursor:default;opacity:.7}
 
 .thanks{outline:none;animation:rise 1.6s ease both}
-.script{font-family:var(--script);font-weight:400;color:var(--ink);margin:0}
-.thanks-title{font-size:13cqw;line-height:1.1}
-/* "With love," in the script of "weds" on the invitation */
-.signoff{margin:0;color:var(--ink);display:grid;justify-items:center;gap:.6cqw}
-.love{font:400 8.4cqw/1.05 var(--script)}
+.thanks-title{font-size:6.6cqw}
+/* "With love," in the same spaced serif capitals as the heading, a little smaller */
+.signoff{margin:0;color:var(--ink);display:grid;justify-items:center;gap:1.4cqw}
+.love{font:600 4.4cqw/1.3 var(--serif);letter-spacing:.17em;text-transform:uppercase;padding-left:.17em}
 .couple{font-size:max(13px,3.4cqw);letter-spacing:.2em;text-transform:uppercase;padding-left:.2em}
 
 /* staged entrance: heading, then words, then each part of the form, then the sign-off */
