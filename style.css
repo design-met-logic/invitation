@@ -19,14 +19,14 @@ body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--serif);
 [hidden]{display:none!important}
 
 /* The 9:16 stationery: as large as the screen allows, never cropped */
-.stage{position:relative;width:min(100vw,calc(100vh*9/16));width:min(100vw,calc(100dvh*9/16));
+.stage{position:relative;width:min(100vw,calc(100vh*9/16),1080px);width:min(100vw,calc(100dvh*9/16),1080px);
   aspect-ratio:9/16;container-type:size;overflow:hidden;
-  background:url(assets/paper.jpg) center/100% 100% no-repeat}
+  background:url(assets/paper-1080.jpg) center/100% 100% no-repeat}
 .layer{position:absolute;inset:0}
 
 /* ---------- opening ---------- */
 /* the cover sits above the film until the film's first frame is drawn */
-.opening{z-index:2;background:url(assets/cover.jpg) center/100% 100% no-repeat}
+.opening{z-index:2;background:url(assets/cover-1080.jpg) center/100% 100% no-repeat}
 .open-btn{all:unset;position:absolute;inset:0;cursor:pointer}
 .open-btn:focus-visible{outline:1px solid var(--gold);outline-offset:-3cqw}
 
@@ -53,7 +53,7 @@ body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--serif);
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
 /* ---------- RSVP ---------- */
-.rsvp{background:url(assets/paper.jpg) center/100% 100% no-repeat;opacity:0;transition:opacity 1s ease}
+.rsvp{background:url(assets/paper-1080.jpg) center/100% 100% no-repeat;opacity:0;transition:opacity 1s ease}
 .rsvp.shown{opacity:1}
 /* One screen: every block (heading, words, each question, button, sign-off) is a direct item
    of one column, spaced evenly by space-between. It only scrolls if a screen is too short. */
