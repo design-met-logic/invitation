@@ -144,7 +144,9 @@
       attending: att,
       guest_count: att ? count : 0,                       // includes the person replying
       dietary_requirements: null,                         // no longer asked; column kept for the database
-      message: $("note").value.trim() || null
+      message: $("note").value.trim() || null,
+      // the device's time zone; the database turns it into India / USA / Other
+      time_zone: deviceTimeZone()
     };
 
     sending = true;
@@ -163,6 +165,11 @@
       sending = false;
     }
   });
+
+  function deviceTimeZone() {
+    try { return (Intl.DateTimeFormat().resolvedOptions().timeZone || "").slice(0, 64) || null; }
+    catch (e) { return null; }
+  }
 
   async function save(row) {
     if (!cfg.supabaseUrl || !cfg.supabaseAnonKey) {
