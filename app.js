@@ -26,22 +26,35 @@
   film.addEventListener("click", e => { if (!e.target.closest("button")) togglePlayback(); });
   // keyboard: the space bar does the same, unless typing in the form
   document.addEventListener("keydown", e => {
-    if (e.key !== " " || (!opening.hidden && !opening.classList.contains("leaving"))) return;
+    if (e.key !== " " || !opening.hidden) return;
     if (e.target.closest && e.target.closest("form, button, a, input, select, textarea")) return;
     e.preventDefault(); togglePlayback();
   });
 
   /* ---------------- flow: opening -> film -> RSVP ---------------- */
+  // The film's first frame is the cover itself, so the cover stays fully visible on top
+  // until the film is really drawing frames, then it is removed at once (no fade).
+  let filmStarted = false;
+  function revealFilm() {
+    if (filmStarted) return;
+    filmStarted = true;
+    film.classList.add("playing");
+    opening.hidden = true;
+  }
+  function onFirstFrame() {
+    if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(() => revealFilm());
+    else requestAnimationFrame(() => requestAnimationFrame(revealFilm));
+  }
   function playFilm() {
-    opening.classList.add("leaving");
     film.hidden = false;
     video.muted = false;
-    video.play().then(() => film.classList.add("playing")).catch(() => {
+    video.addEventListener("playing", onFirstFrame, { once: true });
+    setTimeout(() => { if (!video.paused) revealFilm(); }, 2500);   // safety net
+    video.play().catch(() => {
       // sound blocked: play muted rather than not at all
       video.muted = true;
-      video.play().then(() => film.classList.add("playing")).catch(showRsvp);
+      video.play().catch(showRsvp);
     });
-    setTimeout(() => (opening.hidden = true), 1300);
   }
 
   let rsvpShown = false;

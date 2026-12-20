@@ -12,7 +12,7 @@
   --serif:"EB Garamond",Garamond,"Cormorant Garamond","Times New Roman",serif;
   color-scheme:light;
 }
-*{box-sizing:border-box;min-width:0}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
 body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--serif);
   display:grid;place-items:center;overflow:hidden;-webkit-text-size-adjust:100%}
@@ -25,8 +25,8 @@ body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--serif);
 .layer{position:absolute;inset:0}
 
 /* ---------- opening ---------- */
-.opening{background:url(assets/cover.jpg) center/100% 100% no-repeat;transition:opacity 1.2s ease}
-.opening.leaving{opacity:0}
+/* the cover sits above the film until the film's first frame is drawn */
+.opening{z-index:2;background:url(assets/cover.jpg) center/100% 100% no-repeat}
 .open-btn{all:unset;position:absolute;inset:0;cursor:pointer}
 .open-btn:focus-visible{outline:1px solid var(--gold);outline-offset:-3cqw}
 
