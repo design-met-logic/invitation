@@ -39,7 +39,23 @@
 <link rel="preload" href="assets/fonts/EBGaramond.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/cover.jpg" as="image">
 <link rel="preload" href="assets/paper.jpg" as="image">
-<link rel="stylesheet" href="style.css?v=chapel1">
+<link rel="stylesheet" href="style.css?v=chapel2">
+<script>
+  // GitHub Pages lets browsers keep this page for 10 minutes. After an update, a returning
+  // visitor's browser may still hold the old page, so check the live version and reload once.
+  (function () {
+    var V = "chapel2";
+    try {
+      fetch("version.txt", { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (t) {
+        t = t.trim();
+        if (t && t !== V && new URLSearchParams(location.search).get("v") !== t) {
+          var q = new URLSearchParams(location.search); q.set("v", t);
+          location.replace(location.pathname + "?" + q + location.hash);
+        }
+      }).catch(function () {});
+    } catch (e) {}
+  })();
+</script>
 </head>
 <body>
 <main class="stage" id="stage">
@@ -125,7 +141,7 @@
 
 </main>
 <audio id="music" src="assets/music.mp3" preload="auto"></audio>
-<script src="config.js?v=chapel1"></script>
-<script src="app.js?v=chapel1"></script>
+<script src="config.js?v=chapel2"></script>
+<script src="app.js?v=chapel2"></script>
 </body>
 </html>
