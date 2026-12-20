@@ -4,28 +4,54 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#fbe9dc">
-<title>Samuvel &amp; Priyanka</title>
-<meta name="description" content="Wedding invitation and RSVP">
+<title>Samuvel weds Priyanka</title>
+<meta name="description" content="With joyful hearts, we invite you to celebrate our wedding on January 10, 2027, in San Francisco, California.">
+
+<!-- link preview (WhatsApp, iMessage, Facebook, X and others) -->
+<link rel="canonical" href="https://zola-lang.github.io/invitation/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://zola-lang.github.io/invitation/">
+<meta property="og:site_name" content="Samuvel weds Priyanka">
+<meta property="og:title" content="Samuvel weds Priyanka">
+<meta property="og:description" content="With joyful hearts, we invite you to celebrate our wedding on January 10, 2027, in San Francisco, California.">
+<!-- WhatsApp only shows preview images under about 300 KB, so the first image is the
+     same picture, full size and uncropped, saved as a high-quality JPEG (276 KB).
+     The original PNG follows for platforms that take the largest image. -->
+<meta property="og:image" content="https://zola-lang.github.io/invitation/assets/wedding-thumbnail.jpg">
+<meta property="og:image:secure_url" content="https://zola-lang.github.io/invitation/assets/wedding-thumbnail.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1734">
+<meta property="og:image:height" content="907">
+<meta property="og:image:alt" content="Samuvel weds Priyanka, January 10, 2027, San Francisco, California">
+<meta property="og:image" content="https://zola-lang.github.io/invitation/assets/wedding-thumbnail.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1734">
+<meta property="og:image:height" content="907">
+<meta property="og:image:alt" content="Samuvel weds Priyanka, January 10, 2027, San Francisco, California">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Samuvel weds Priyanka">
+<meta name="twitter:description" content="With joyful hearts, we invite you to celebrate our wedding on January 10, 2027, in San Francisco, California.">
+<meta name="twitter:image" content="https://zola-lang.github.io/invitation/assets/wedding-thumbnail.png">
+<meta name="twitter:image:alt" content="Samuvel weds Priyanka, January 10, 2027, San Francisco, California">
+
 <meta name="robots" content="noindex">
 <link rel="preload" href="assets/fonts/PinyonScript.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/EBGaramond.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/cover.jpg" as="image">
 <link rel="preload" href="assets/paper.jpg" as="image">
-<link rel="stylesheet" href="style.css?v=eb22f42">
+<link rel="stylesheet" href="style.css?v=chapel1">
 </head>
 <body>
 <main class="stage" id="stage">
 
-  <!-- 1. Opening: a tap is needed so the film can play with sound -->
+  <!-- 1. Opening: the chapel cover; a tap is needed so the film can play with sound -->
   <section class="layer opening" id="opening">
-    <button class="open-btn" id="openBtn" type="button">
-      <span class="names">Samuvel <span class="amp">&amp;</span> Priyanka</span>
-      <span class="tap">Tap to open your invitation</span>
-    </button>
+    <button class="open-btn" id="openBtn" type="button" aria-label="Welcome to our wedding. Tap to open the doors"></button>
   </section>
 
   <!-- 2. The invitation film (opening, family, celebration, dress code) -->
   <section class="layer film" id="film" hidden>
-    <video id="video" src="assets/invitation.mp4" poster="assets/poster.jpg" playsinline webkit-playsinline preload="auto"></video>
+    <video id="video" src="assets/invitation-chapel.mp4" poster="assets/cover.jpg" playsinline webkit-playsinline preload="auto"></video>
     <button class="skip" id="skipBtn" type="button">Skip to RSVP</button>
   </section>
 
@@ -99,7 +125,7 @@
 
 </main>
 <audio id="music" src="assets/music.mp3" preload="auto"></audio>
-<script src="config.js?v=eb22f42"></script>
-<script src="app.js?v=eb22f42"></script>
+<script src="config.js?v=chapel1"></script>
+<script src="app.js?v=chapel1"></script>
 </body>
 </html>

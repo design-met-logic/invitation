@@ -27,14 +27,10 @@ body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--serif);
 .layer{position:absolute;inset:0}
 
 /* ---------- opening ---------- */
-.opening{display:grid;place-items:center;transition:opacity 1.2s ease}
+.opening{background:url(assets/cover.jpg) center/100% 100% no-repeat;transition:opacity 1.2s ease}
 .opening.leaving{opacity:0}
-.open-btn{all:unset;cursor:pointer;display:grid;gap:4cqw;text-align:center;padding:8cqw;border-radius:2px}
-.open-btn:focus-visible{outline:1px solid var(--gold);outline-offset:2cqw}
-.names{font-size:5.2cqw;letter-spacing:.22em;text-transform:uppercase;color:var(--ink)}
-.amp{font-family:var(--script);text-transform:none;letter-spacing:0;color:var(--gold);font-size:1.5em;vertical-align:-.12em;padding:0 .15em}
-.tap{font-style:italic;font-size:max(14px,3.6cqw);color:var(--ink-soft);animation:breathe 3.2s ease-in-out infinite}
-@keyframes breathe{50%{opacity:.45}}
+.open-btn{all:unset;position:absolute;inset:0;cursor:pointer}
+.open-btn:focus-visible{outline:1px solid var(--gold);outline-offset:-3cqw}
 
 /* ---------- film ---------- */
 .film{background:var(--paper)}
