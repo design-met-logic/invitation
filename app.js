@@ -61,7 +61,7 @@
       requestAnimationFrame(step);
     }
     requestAnimationFrame(() => requestAnimationFrame(() => rsvp.classList.add("shown")));
-    setTimeout(() => { film.hidden = true; }, 2200);
+    setTimeout(() => { film.hidden = true; }, 1400);
   }
 
   $("openBtn").addEventListener("click", playFilm);
