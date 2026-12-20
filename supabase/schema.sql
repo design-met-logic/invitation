@@ -1,7 +1,7 @@
 -- Wedding RSVP database: run once in Supabase > SQL Editor > New query.
 -- Guests (the public "anon" key) can only ADD a reply. Nobody can read
 -- replies except the email addresses listed in rsvp_admins, after signing
--- in on dashboard.html.
+-- in (on the couple's private replies page, which is not part of the website).
 
 create table if not exists public.rsvps (
   id                   uuid primary key default gen_random_uuid(),
@@ -64,7 +64,7 @@ grant insert (full_name, attending, guest_count, dietary_requirements, message, 
 grant select, delete on public.rsvps to authenticated;
 grant insert (full_name, attending, guest_count, dietary_requirements, message, time_zone) on public.rsvps to authenticated;
 
--- Totals for the dashboard, one row per region (India, USA, Other).
+-- Totals for the couple, one row per region (India, USA, Other).
 -- Respects the rules above: only the couple sees numbers.
 drop view if exists public.rsvp_summary;
 create view public.rsvp_summary with (security_invoker = true) as
