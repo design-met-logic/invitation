@@ -179,12 +179,13 @@
     }
     const res = await fetch(cfg.supabaseUrl.replace(/\/$/, "") + "/rest/v1/" + encodeURIComponent(cfg.table || "rsvps"), {
       method: "POST",
-      headers: {
+      headers: Object.assign({
         "Content-Type": "application/json",
         apikey: cfg.supabaseAnonKey,
-        Authorization: "Bearer " + cfg.supabaseAnonKey,
         Prefer: "return=minimal"   // guests can add a reply but never read any back
-      },
+      }, cfg.supabaseAnonKey.startsWith("eyJ")
+        // older "anon" keys are JWTs and also go in Authorization; new "sb_publishable_" keys must not
+        ? { Authorization: "Bearer " + cfg.supabaseAnonKey } : {}),
       body: JSON.stringify(row)
     });
     if (!res.ok) throw new Error("save failed " + res.status);
