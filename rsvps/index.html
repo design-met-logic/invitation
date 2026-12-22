@@ -125,6 +125,15 @@ table.list{width:100%;border-collapse:collapse;background:rgba(255,253,250,.55)}
 .pop button:hover{background:#f4ebe0}
 .pop button.danger{color:var(--no)}
 .pop button.danger.sure{background:var(--no);color:#fff}
+.tag{display:inline-block;margin-left:9px;padding:1px 9px;border:1px solid #e3d2b8;border-radius:20px;background:#fbf3e6;color:#8a6d45;font:italic 13.5px/1.5 var(--serif);vertical-align:2px;white-space:nowrap}
+button.tag{cursor:pointer}button.tag:hover{background:#f4e6cf}
+.pop.wide{max-width:380px}
+.pop .ehead{padding:8px 12px 2px;font-size:14px;color:var(--faint)}
+.pop .earlier{padding:8px 12px;border-top:1px solid var(--line)}
+.pop .earlier .a{font-size:16.5px}
+.pop .earlier .w{font-size:13.5px;color:var(--faint)}
+.pop .earlier q{display:block;font-style:italic;color:#3e3530;margin-top:3px}
+.pop .earlier button{padding:6px 0 2px;color:#8a6d45;font-size:15px}
 .empty{text-align:center;color:var(--faint);font-style:italic;padding:44px 16px!important;font-size:19px!important}
 .foot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:22px 26px 24px;flex-wrap:wrap}
 .foot .showing{font-size:17px;color:#4a403a}
@@ -399,6 +408,7 @@ table.list{width:100%;border-collapse:collapse;background:rgba(255,253,250,.55)}
 
 <script src="../config.js?v=rsvp16"></script>
 <script src="../assets/vendor/supabase.js"></script>
+<script>if (window.top !== window.self) window.top.location = window.location.href;  // never show this page inside another site</script>
 <script>
 {
   const cfg = window.WEDDING_CONFIG || {}, $ = id => document.getElementById(id);
@@ -408,11 +418,32 @@ table.list{width:100%;border-collapse:collapse;background:rgba(255,253,250,.55)}
   if (!DEMO && (!cfg.supabaseUrl || !cfg.supabaseAnonKey)) { toast("Add the Supabase URL and key to config.js first."); throw 0; }
   const sb = DEMO ? null : supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey);
   const REGIONS = ["India", "USA", "Other"], PAGE = 8, table = cfg.table || "rsvps";
-  let data = [], people = [], me = "", page = 1, sort = { key: "when", dir: -1 };
+  let all = [], data = [], people = [], me = "", page = 1, sort = { key: "when", dir: -1 };
 
+  // Same person = same full name, ignoring capitals, spaces and punctuation. Only their
+  // latest reply counts; earlier ones are kept and shown under "Updated". A reply marked
+  // "separate" is a different person who happens to share the name.
+  // (The email function uses exactly the same rules.)
+  const nameKey = n => String(n || "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  function group(rows) {
+    const g = new Map();
+    for (const r of [...rows].sort((a, b) => new Date(a.created_at) - new Date(b.created_at))) {
+      const k = r.separate ? "id:" + r.id : "n:" + nameKey(r.full_name);
+      (g.get(k) || g.set(k, []).get(k)).push(r);
+    }
+    return [...g.values()].map(rs => {
+      const latest = rs[rs.length - 1], earlier = rs.slice(0, -1).reverse();
+      // A correction made on an earlier reply carries over while the guest still says "attending".
+      const prev = earlier.find(e => e.override_attending != null);
+      latest.inherited = latest.override_attending == null && latest.attending && prev ? prev.override_attending : null;
+      latest.earlier = earlier;
+      return latest;
+    });
+  }
+  const eff = r => r.override_attending ?? r.inherited ?? null;
   // India rule: an "attending" reply from India counts as not attending, unless changed here.
-  const isAuto = r => r.attending && r.override_attending == null && r.region === "India";
-  const counts = r => r.override_attending ?? (r.attending && !isAuto(r));
+  const isAuto = r => r.attending && eff(r) == null && r.region === "India";
+  const counts = r => eff(r) ?? (r.attending && !isAuto(r));
   const guestsOf = rs => rs.reduce((s, r) => s + (counts(r) ? (r.guest_count || 0) : 0), 0);
   const fmt = d => new Date(d).toLocaleString(undefined, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
   const plusOne = r => (r.attending && r.guest_count > 1) ? "+ " + (r.guest_count - 1) : "—";
@@ -428,10 +459,10 @@ table.list{width:100%;border-collapse:collapse;background:rgba(255,253,250,.55)}
 
   let popEl = null;
   function closePop() { if (popEl) { popEl.remove(); popEl = null; } }
-  function openPop(anchor, build) {
+  function openPop(anchor, build, alignLeft) {
     closePop(); popEl = el("div", "pop"); popEl.setAttribute("role", "dialog"); build(popEl); document.body.append(popEl);
     const r = anchor.getBoundingClientRect(), w = popEl.offsetWidth, h = popEl.offsetHeight;
-    const left = Math.min(Math.max(8, r.right - w), innerWidth - w - 8); let top = r.bottom + 6;
+    const left = Math.min(Math.max(8, alignLeft ? r.left : r.right - w), innerWidth - w - 8); let top = r.bottom + 6;
     if (top + h > innerHeight - 8) top = Math.max(8, r.top - h - 6);
     popEl.style.left = left + "px"; popEl.style.top = top + "px"; popY = scrollY;
   }
@@ -455,6 +486,7 @@ table.list{width:100%;border-collapse:collapse;background:rgba(255,253,250,.55)}
   }
 
   function render() {
+    data = group(all);
     const yes = data.filter(counts);
     $("sTotal").textContent = data.length; $("sYes").textContent = yes.length;
     $("sNo").textContent = data.length - yes.length; $("sGuests").textContent = guestsOf(data);
@@ -470,6 +502,7 @@ table.list{width:100%;border-collapse:collapse;background:rgba(255,253,250,.55)}
     td.append(p);
     let said = "";
     if (isAuto(r)) said = "Said attending" + (r.guest_count > 1 ? ", + " + (r.guest_count - 1) : "");
+    else if (r.inherited != null) said = "Kept your earlier choice";
     else if (r.override_attending === false && r.attending) said = "You changed this (said attending)";
     else if (r.override_attending === true && r.region === "India") said = "You let this count";
     if (said) td.append(el("span", "said", said));
@@ -497,7 +530,7 @@ table.list{width:100%;border-collapse:collapse;background:rgba(255,253,250,.55)}
       more.innerHTML = svg("i-more"); more.setAttribute("aria-label", "More for " + r.full_name);
       more.onclick = () => openPop(more, p => rowMenu(p, r));
       act.append(more);
-      tr.append(el("td", "c-name", r.full_name), el("td", "c c-plus", counts(r) ? plusOne(r) : "—"), attCell(r), el("td", "c-from from", r.region || "Other"), el("td", "c-when when", fmt(r.created_at)), mb, act, meta, msgTd);
+      tr.append(nameCell(r), el("td", "c c-plus", counts(r) ? plusOne(r) : "—"), attCell(r), el("td", "c-from from", r.region || "Other"), el("td", "c-when when", fmt(r.created_at)), mb, act, meta, msgTd);
       tb.append(tr);
     }
     const a = rs.length ? (page - 1) * PAGE + 1 : 0, z = Math.min(page * PAGE, rs.length);
@@ -516,17 +549,55 @@ table.list{width:100%;border-collapse:collapse;background:rgba(255,253,250,.55)}
     btn(svg("i-right"), page + 1, { cls: "arrow", dis: page === pages, aria: "Next page" });
   }
 
+  const answerOf = r => r.attending ? "Attending" + (r.guest_count > 1 ? ", + " + (r.guest_count - 1) : "") : "Not attending";
+  async function setSeparate(r, val) {
+    if (!DEMO) {
+      const { error } = await sb.from(table).update({ separate: val }).eq("id", r.id);
+      if (error) { toast("Couldn’t change that: " + error.message); return; }
+    }
+    r.separate = val; closePop(); render();
+    toast(val ? "The " + fmt(r.created_at) + " reply now counts as a different " + r.full_name + "."
+              : "Joined with the other replies from " + r.full_name + ". Only the latest counts.");
+  }
+  function nameCell(r) {
+    const td = el("td", "c-name", r.full_name);
+    if (r.earlier.length) {
+      const t = el("button", "tag", "Updated"); t.type = "button"; t.dataset.pop = "1";
+      t.title = "Sent " + (r.earlier.length + 1) + " replies. Only the latest counts.";
+      t.setAttribute("aria-label", "Earlier replies from " + r.full_name);
+      t.onclick = () => openPop(t, p => {
+        p.classList.add("wide");
+        p.append(el("div", "ehead", "Only the latest reply (" + fmt(r.created_at) + ") counts. Earlier:"));
+        for (const e of r.earlier) {
+          const d = el("div", "earlier");
+          d.append(el("div", "a", answerOf(e) + (e.full_name !== r.full_name ? " · as “" + e.full_name + "”" : "")), el("div", "w", fmt(e.created_at) + " · " + (e.region || "Other")));
+          if (e.message) d.append(el("q", "", e.message));
+          const b = el("button", "", "A different person? Count separately"); b.type = "button";
+          b.onclick = () => setSeparate(e, true);
+          d.append(b); p.append(d);
+        }
+      }, true);
+      td.append(t);
+    } else if (r.separate) td.append(el("span", "tag", "Counted separately"));
+    return td;
+  }
+
   function rowMenu(p, r) {
-    if (r.attending && (r.region === "India" || r.override_attending != null)) {
+    if (r.separate) {
+      const b = el("button"); b.type = "button"; b.innerHTML = svg("i-swap") + "<span>Same person as the other “" + "</span>";
+      b.lastChild.textContent = "Same person as the other “" + r.full_name + "”";
+      b.onclick = () => setSeparate(r, false); p.append(b);
+    }
+    if (r.attending && (r.region === "India" || eff(r) != null)) {
       const b = el("button"); b.type = "button"; b.innerHTML = svg("i-swap") + "<span></span>";
       b.lastChild.textContent = counts(r) ? "Count as not attending" : "Count as attending";
       b.onclick = async () => {
-        const want = !counts(r), val = want === (r.attending && r.region !== "India") ? null : want;
+        const want = !counts(r), val = want === (r.attending && r.region !== "India") && r.inherited == null ? null : want;
         if (!DEMO) {
           const { error } = await sb.from(table).update({ override_attending: val }).eq("id", r.id);
           if (error) { toast("Couldn’t change that reply: " + error.message); return; }
         }
-        r.override_attending = val; closePop(); render(); toast(r.full_name + " now counts as " + (counts(r) ? "attending" : "not attending") + ".");
+        r.override_attending = val; r.inherited = null; closePop(); render(); toast(r.full_name + " now counts as " + (counts(r) ? "attending" : "not attending") + ".");
       };
       p.append(b);
     }
@@ -537,7 +608,8 @@ table.list{width:100%;border-collapse:collapse;background:rgba(255,253,250,.55)}
         const { error } = await sb.from(table).delete().eq("id", r.id);
         if (error) { toast("Couldn’t delete: " + error.message); return; }
       }
-      data = data.filter(x => x !== r); closePop(); render(); toast("Reply from " + r.full_name + " deleted.");
+      all = all.filter(x => x !== r); closePop(); render();
+      toast("Reply from " + r.full_name + " deleted." + (r.earlier.length ? " Their previous reply counts again." : ""));
     };
     p.append(d);
   }
@@ -596,7 +668,7 @@ table.list{width:100%;border-collapse:collapse;background:rgba(255,253,250,.55)}
       sb.from("rsvp_admins").select("email, notify").order("added_at")
     ]);
     if (error) { toast("Couldn’t load replies: " + error.message); return; }
-    data = rows || []; people = ppl || [];
+    all = rows || []; people = ppl || [];
     if (e2) toast("Couldn’t load the list of people: " + e2.message);
     render();
   }
@@ -604,7 +676,7 @@ table.list{width:100%;border-collapse:collapse;background:rgba(255,253,250,.55)}
   async function show() {
     if (DEMO) {
       const ago = h => new Date(Date.now() - h * 3600e3).toISOString();
-      data = [
+      all = [
         ["Carolyn & Frank Miller", "USA", true, 2, "So happy for you both! See you in San Francisco.", 1],
         ["Mary & William Lee", "USA", true, 2, "", 3],
         ["Kim Nguyen", "USA", true, 4, "Bringing the whole family!", 5],
@@ -615,8 +687,11 @@ table.list{width:100%;border-collapse:collapse;background:rgba(255,253,250,.55)}
         ["Suchitra & Family", "India", true, 3, "", 22, true],
         ["Sophia Martin", "Other", true, 1, "Flying in from London.", 27],
         ["Rahul Mehta", "India", true, 2, "", 30],
-        ["Grace Thomas", "USA", false, 0, "", 36]
-      ].map(([full_name, region, attending, guest_count, message, h, ov], i) => ({ id: i, full_name, region, attending, guest_count, message, override_attending: ov ?? null, created_at: ago(h) }));
+        ["Grace Thomas", "USA", false, 0, "", 36],
+        ["dylan carter", "USA", false, 0, "Not sure we can make it, will confirm soon.", 40],
+        ["Rahul  Mehta", "India", true, 3, "", 44, true],
+        ["Grace Thomas", "Other", true, 2, "From Grace and Tom in Toronto!", 50, null, true]
+      ].map(([full_name, region, attending, guest_count, message, h, ov, sep], i) => ({ id: i, full_name, region, attending, guest_count, message, override_attending: ov ?? null, separate: !!sep, created_at: ago(h) }));
       me = "priyanka@example.com";
       people = [{ email: me, notify: true }, { email: "samuvel@example.com", notify: true }, { email: "wedding.planner@example.com", notify: false }];
       view("board"); $("demoNote").hidden = false; $("hi").textContent = "Hi, Priyanka"; $("whoEmail").textContent = "Signed in as " + me; render(); return;
@@ -669,13 +744,14 @@ table.list{width:100%;border-collapse:collapse;background:rgba(255,253,250,.55)}
   $("sortName").onclick = () => { sort = { key: "name", dir: sort.key === "name" ? -sort.dir : 1 }; renderRows(); };
   $("sortWhen").onclick = () => { sort = { key: "when", dir: sort.key === "when" ? -sort.dir : -1 }; renderRows(); };
   $("userBtn").onclick = () => { const m = $("userMenu"); m.hidden = !m.hidden; $("userBtn").setAttribute("aria-expanded", String(!m.hidden)); };
-  const signOut = async () => { if (DEMO) return; await sb.auth.signOut(); data = []; people = []; $("userMenu").hidden = true; show(); };
+  const signOut = async () => { if (DEMO) return; await sb.auth.signOut(); all = []; data = []; people = []; $("userMenu").hidden = true; show(); };
   $("out").onclick = signOut; $("out2").onclick = signOut;
   $("refresh").onclick = async () => { $("userMenu").hidden = true; await load(); toast("Up to date."); };
   $("csv").onclick = () => {
-    const q = v => '"' + String(v ?? "").replace(/"/g, '""') + '"';
-    const lines = [["Received", "Guest Name", "Plus-One", "Attendance", "Guest answered", "Party size", "From", "Message", "Time zone"].map(q).join(",")]
-      .concat(filtered().map(r => [r.created_at, r.full_name, counts(r) ? Math.max(0, r.guest_count - 1) : 0, counts(r) ? "Attending" : "Not attending", r.attending ? "attending" : "not attending", r.guest_count, r.region || "Other", r.message, r.time_zone].map(q).join(",")));
+    // Quote every cell, and stop a guest's text being read as a spreadsheet formula.
+    const q = v => { let t = String(v ?? ""); if (/^[=+\-@\t\r]/.test(t)) t = "'" + t; return '"' + t.replace(/"/g, '""') + '"'; };
+    const lines = [["Received", "Guest Name", "Plus-One", "Attendance", "Guest answered", "Party size", "From", "Message", "Time zone", "Earlier replies"].map(q).join(",")]
+      .concat(filtered().map(r => [r.created_at, r.full_name, counts(r) ? Math.max(0, r.guest_count - 1) : 0, counts(r) ? "Attending" : "Not attending", r.attending ? "attending" : "not attending", r.guest_count, r.region || "Other", r.message, r.time_zone, r.earlier.length].map(q).join(",")));
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob(["\ufeff" + lines.join("\n")], { type: "text/csv" }));
     a.download = "rsvp-guest-list.csv"; a.click();

@@ -23,6 +23,17 @@ function serviceKey(): string {
   return Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 }
 
+// Guests' text goes into the email only as plain text: control characters removed
+// (so nothing can break the subject line) and HTML escaped.
+const clean = (s: unknown, max: number) => String(s ?? "").replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, " ").slice(0, max);
+// Same person = same full name, ignoring capitals, spaces and punctuation (same rule
+// as the replies page). Only their latest reply counts.
+const nameKey = (n: unknown) => String(n ?? "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+const when = (d: string) => new Date(d).toLocaleString("en-US", {
+  timeZone: "America/Los_Angeles", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+const answerOf = (r: { attending: boolean; guest_count: number }) =>
+  r.attending ? `attending, ${r.guest_count === 1 ? "1 person" : `${r.guest_count} people`}` : "not attending";
+
 const esc = (s: unknown) => String(s ?? "").replace(/[&<>"]/g, (c) =>
   ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]!));
 
@@ -41,23 +52,40 @@ Deno.serve(async (req) => {
   const { data: r, error } = await db.from("rsvps")
     .update({ emailed_at: new Date().toISOString() })
     .eq("id", id).is("emailed_at", null).gt("created_at", tenMinAgo)
-    .select("full_name, attending, guest_count, message, region, override_attending, created_at").maybeSingle();
-  if (error) return new Response("db: " + error.message, { status: 500 });
+    .select("id, full_name, attending, guest_count, message, region, override_attending, created_at").maybeSingle();
+  if (error) { console.error(error); return new Response("error", { status: 500 }); }
   if (!r) return new Response("nothing to send", { status: 200 });
+
+  // Earlier replies under the same name (not ones marked as a different person).
+  const { data: older } = await db.from("rsvps")
+    .select("full_name, attending, guest_count, override_attending, created_at")
+    .lt("created_at", r.created_at).eq("separate", false).order("created_at", { ascending: false });
+  const earlier = (older ?? []).filter((o) => nameKey(o.full_name) === nameKey(r.full_name));
+  const prev = earlier[0];
+  // A correction the couple made on an earlier reply carries over while the guest still says "attending".
+  const carried = r.override_attending == null && r.attending
+    ? earlier.find((o) => o.override_attending != null)?.override_attending ?? null : null;
+  const eff = r.override_attending ?? carried;
 
   const { data: people } = await db.from("rsvp_admins").select("email").eq("notify", true);
   const to = (people ?? []).map((p) => p.email);
   if (!to.length) return new Response("no one to email", { status: 200 });
 
+  r.full_name = clean(r.full_name, 120).replace(/\n/g, " ").trim();
+  r.message = r.message ? clean(r.message, 2000) : null;
   const party = r.guest_count === 1 ? "1 person" : `${r.guest_count} people`;
   // India rule: an acceptance from India counts as declined (the couple can change it on the page).
-  const auto = r.attending && r.override_attending == null && r.region === "India";
-  const counts = r.override_attending ?? (r.attending && !auto);
+  const auto = r.attending && eff == null && r.region === "India";
+  const counts = eff ?? (r.attending && !auto);
   const verdict = counts ? `accepted, ${party}` : auto ? "declined automatically (India)" : "declined";
-  const subject = `RSVP: ${r.full_name} ${verdict}`;
+  const subject = `RSVP${prev ? " (updated)" : ""}: ${r.full_name} ${verdict}`;
+  const replaces = prev
+    ? `This replaces their earlier reply from ${when(prev.created_at)} (${answerOf(prev)}). Only the latest one counts.` : "";
   const answer = r.attending ? `Accepted, ${party} (including ${r.full_name})` : "Declined";
   const lines = [
     `${r.full_name} has RSVP'd.`,
+    replaces,
+    carried != null ? `Counted as: ${carried ? "Attending" : "Not attending"}, keeping the change you made to their earlier reply.` : "",
     `Their answer: ${answer}`,
     auto ? "Counted as: Declined, automatically, because the reply came from India. You can change this on the replies page." : "",
     `From: ${r.region ?? "Other"}`,
@@ -66,6 +94,8 @@ Deno.serve(async (req) => {
   ].filter(Boolean);
   const html = `<div style="font-family:Georgia,serif;font-size:16px;color:#2a2421;line-height:1.5">
     <p><b>${esc(r.full_name)}</b> has RSVP'd.</p>
+    ${replaces ? `<p style="color:#8a6d45"><i>${esc(replaces)}</i></p>` : ""}
+    ${carried != null ? `<p>Counted as: <b>${carried ? "Attending" : "Not attending"}</b>, keeping the change you made to their earlier reply.</p>` : ""}
     <p>Their answer: <b style="color:${r.attending ? "#4f6b3e" : "#9b4a3c"}">${esc(answer)}</b></p>
     ${auto ? `<p style="color:#9b4a3c">Counted as: <b>Declined</b>, automatically, because the reply came from India. You can change this on the replies page.</p>` : ""}
     <p>From: ${esc(r.region ?? "Other")}</p>
@@ -77,7 +107,8 @@ Deno.serve(async (req) => {
     await mail.sendMail({ from: `"Wedding RSVPs" <${user}>`, to, subject, text: lines.join("\n"), html });
   } catch (e) {
     await db.from("rsvps").update({ emailed_at: null }).eq("id", id);   // allow a retry
-    return new Response("email failed: " + (e as Error).message, { status: 502 });
+    console.error(e);
+    return new Response("email failed", { status: 502 });
   }
   return new Response("sent to " + to.length, { status: 200 });
 });

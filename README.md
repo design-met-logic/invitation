@@ -9,6 +9,7 @@ directly on the watercolor paper, while the wedding music carries on.
 | `index.html`, `style.css`, `app.js` | The invitation and RSVP page |
 | `config.js` | The only file to edit: Supabase URL + anon key, max party size |
 | `supabase/schema.sql` | Database table + access rules, run once (replies are counted by India / USA / Other from the guest's device time zone) |
+| `supabase/update-replies-page-and-emails.sql`, `supabase/update-security-and-latest-reply.sql` | Later updates, run in that order after schema.sql |
 | `assets/` | Film, music, paper, fonts (self-hosted), Supabase browser library |
 
 Direct link to the RSVP page (skips the film): `…/#rsvp`.
