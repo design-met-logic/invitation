@@ -11,7 +11,7 @@
 import nodemailer from "npm:nodemailer@6.9.16";
 import { createClient } from "npm:@supabase/supabase-js@2";
 
-const SITE = "https://zola-lang.github.io/invitation/rsvps/";
+const SITE = "https://design-met-logic.github.io/invitation/rsvps/";
 
 function serviceKey(): string {
   try {

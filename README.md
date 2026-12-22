@@ -40,5 +40,5 @@ Preview without saving anything: `…/?demo#rsvp`.
 Any static host works (GitHub Pages, Netlify, Cloudflare Pages, Vercel).
 Upload the whole folder as-is; there is no build step.
 
-Live site: https://zola-lang.github.io/invitation/ (GitHub Pages, deployed
+Live site: https://design-met-logic.github.io/invitation/ (GitHub Pages, deployed
 from this repository's default branch, / root).
