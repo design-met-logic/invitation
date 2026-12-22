@@ -83,3 +83,6 @@ grant select on public.rsvp_summary to authenticated;
 insert into public.rsvp_admins (email) values
   ('CHANGE-ME@example.com')
 on conflict do nothing;
+
+-- Later additions (replies page at /invitation/rsvps, email per RSVP) are in
+-- update-replies-page-and-emails.sql: run it after this file.

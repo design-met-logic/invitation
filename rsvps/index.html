@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>RSVP replies</title>
+<link rel="stylesheet" href="../style.css?v=rsvp11">
+<style>
+  body{display:block;overflow:auto;background:var(--paper) url(../assets/paper-1080.jpg) center top/cover fixed;min-height:100vh}
+  .wrap{max-width:980px;margin:0 auto;padding:28px 18px 60px}
+  h1{font:600 clamp(22px,4.4vw,32px)/1.3 var(--serif);letter-spacing:.17em;text-transform:uppercase;color:var(--ink);text-align:center;margin:12px 0 22px}
+  h2{font:600 15px/1.3 var(--serif);letter-spacing:.17em;text-transform:uppercase;color:var(--ink-soft);text-align:center;margin:0 0 10px}
+  .regions{margin:0 0 26px}
+  .regions table{font-size:17px}
+  .regions td,.regions th{text-align:center}
+  .regions td:first-child,.regions th:first-child{text-align:left;font-weight:600}
+  .regions .big{font-weight:600;color:var(--gold-deep)}
+  .demo{background:#fff3cd;border:1px solid #e0c97f;padding:8px 12px;text-align:center;margin:0 0 16px;font-size:15px}
+  .bar{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;margin-bottom:18px}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:0 0 22px}
+  .stat{border:1px solid var(--line);background:rgba(255,249,241,.55);padding:14px 10px;text-align:center}
+  .stat b{display:block;font:500 40px/1 var(--serif);color:var(--ink)}
+  .stat span{font-size:15px;color:var(--ink-soft)}
+  .stat.key{border-color:var(--gold-deep)} .stat.key b{color:var(--gold-deep)}
+  table{width:100%;border-collapse:collapse;background:rgba(255,249,241,.55);font-size:16px}
+  th,td{padding:10px;border-bottom:1px solid rgba(163,133,90,.35);text-align:left;vertical-align:top}
+  th{font-weight:500;color:var(--ink-soft);white-space:nowrap}
+  td.n{text-align:center}
+  .yes{color:#4f6b3e}.no{color:#9b4a3c}
+  td .note{font-size:14px;font-style:italic;color:var(--ink-soft);margin:4px 0 6px}
+  .btn{font:500 14px var(--serif);letter-spacing:.12em;text-transform:uppercase;min-height:44px;padding:0 18px;cursor:pointer;
+       border:1px solid var(--gold-deep);background:var(--gold);color:#fffaf2;border-radius:1px}
+  .btn.ghost{background:transparent;color:var(--gold-deep)}
+  .btn.del{min-height:36px;padding:0 10px;font-size:12px}
+  form#login>*,form.add>*{opacity:1;transform:none}
+  #login{max-width:380px;margin:20px auto;display:grid;gap:12px}
+  #login label{margin:0;font-size:16px}
+  #login input,.add input{width:100%;font:17px/1.3 var(--serif);color:var(--ink);background:rgba(255,250,244,.6);border:1px solid var(--line);border-radius:1px;padding:10px 12px}
+  .tabs{display:flex;gap:0;border:1px solid var(--gold-deep)}
+  .tabs button{flex:1;font:500 14px var(--serif);letter-spacing:.1em;text-transform:uppercase;min-height:44px;border:0;cursor:pointer;background:transparent;color:var(--gold-deep)}
+  .tabs button[aria-pressed=true]{background:var(--gold);color:#fffaf2}
+  .ok{color:#4f6b3e;font-style:italic;text-align:center}
+  .filters{display:flex;gap:8px;justify-content:center;margin:0 0 12px}
+  .filters .btn{min-height:38px;font-size:13px}
+  .filters .btn[aria-pressed=false]{background:transparent;color:var(--gold-deep)}
+  .people{margin:34px 0 0}
+  .people li{display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:space-between;padding:10px;border-bottom:1px solid rgba(163,133,90,.35);background:rgba(255,249,241,.55)}
+  .people ul{list-style:none;margin:0 0 12px;padding:0}
+  .people .em{font-size:17px;word-break:break-all}
+  .people .tools{display:flex;align-items:center;gap:12px;font-size:15px}
+  .people .tools input{width:18px;height:18px;accent-color:#8a6d45}
+  .add{display:flex;gap:8px;max-width:520px;margin:0 auto}
+  .add input{flex:1}
+  .muted{color:var(--ink-soft);font-style:italic;text-align:center}
+  .scroll{overflow-x:auto}
+  @media(max-width:640px){
+    thead{display:none} tr{display:grid;padding:8px 0;border-bottom:1px solid rgba(163,133,90,.35)}
+    td{border:0;padding:3px 10px} td.n{text-align:left}
+    td::before{content:attr(data-l) ": ";color:var(--ink-soft)}
+    td:empty,td:not([data-l])::before{display:none}
+    td:not([data-l])::before{content:none}
+    .regions table{font-size:15px}
+    .regions thead{display:table-header-group} .regions tr{display:table-row;padding:0}
+    .regions th,.regions td{display:table-cell;padding:8px 4px;border-bottom:1px solid rgba(163,133,90,.35)}
+    .regions td::before{content:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>RSVP Replies</h1>
+
+  <form id="login" hidden>
+    <p class="muted">Private. Only for Samuvel, Priyanka and the people they add.</p>
+    <div class="tabs" role="group" aria-label="Sign in or set a password">
+      <button type="button" id="tabIn" aria-pressed="true">Sign in</button>
+      <button type="button" id="tabNew" aria-pressed="false">First time here</button>
+    </div>
+    <p class="muted" id="newHelp" hidden style="font-size:15px">Use the email you were added with, and choose a password.</p>
+    <label for="email">Email</label><input id="email" type="email" autocomplete="username" required>
+    <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" minlength="6" required>
+    <p class="err" id="loginErr" hidden></p>
+    <button class="btn" type="submit" id="go">Sign in</button>
+  </form>
+
+  <div id="notAllowed" hidden>
+    <p class="muted" id="notAllowedText"></p>
+    <div class="bar"><button class="btn ghost" id="out2" type="button">Sign out</button></div>
+  </div>
+
+  <div id="board" hidden>
+    <p class="demo" id="demoNote" hidden>Preview with made-up replies. Nothing here is real.</p>
+    <div class="stats" id="stats"></div>
+    <section class="regions" aria-labelledby="byCountry">
+      <h2 id="byCountry">By country</h2>
+      <table>
+        <thead><tr><th>From</th><th>Guests attending</th><th>Accepted</th><th>Declined</th><th>Replies</th></tr></thead>
+        <tbody id="regionRows"></tbody>
+      </table>
+      <p class="muted" style="margin-top:8px;font-size:14px">Worked out from the time zone set on each guest’s phone or computer. Acceptances from India count as declined automatically; you can change any single reply below.</p>
+    </section>
+    <div class="bar">
+      <button class="btn ghost" id="refresh" type="button">Refresh</button>
+      <button class="btn ghost" id="csv" type="button">Download CSV</button>
+      <button class="btn ghost" id="out" type="button">Sign out</button>
+    </div>
+    <p class="muted" id="who"></p>
+    <div class="filters" role="group" aria-label="Show">
+      <button class="btn" type="button" data-f="all" aria-pressed="true">All</button>
+      <button class="btn" type="button" data-f="yes" aria-pressed="false">Accepted</button>
+      <button class="btn" type="button" data-f="no" aria-pressed="false">Declined</button>
+    </div>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Received</th><th>Name</th><th>From</th><th>Reply</th><th>Guests</th><th>Message</th><th></th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+
+    <section class="people" aria-labelledby="whoCan">
+      <h2 id="whoCan">Who can see this page</h2>
+      <p class="muted" style="font-size:15px;margin:0 0 12px">Everyone here can sign in. Ticked people get an email for each new RSVP.</p>
+      <ul id="people"></ul>
+      <form class="add" id="addForm">
+        <input id="newEmail" type="email" placeholder="Add an email address" aria-label="Email address to add" required>
+        <button class="btn" type="submit">Add</button>
+      </form>
+      <p class="muted" id="peopleMsg" style="font-size:15px;margin-top:8px"></p>
+    </section>
+  </div>
+  <p class="muted" id="status"></p>
+</div>
+<script src="../config.js?v=rsvp11"></script>
+<script src="../assets/vendor/supabase.js"></script>
+<script>
+{
+  const cfg = window.WEDDING_CONFIG || {}, $ = id => document.getElementById(id);
+  const status = t => ($("status").textContent = t || "");
+  const DEMO = cfg.demo === true || location.hash === "#demo";   // preview with made-up replies
+  if (!DEMO && (!cfg.supabaseUrl || !cfg.supabaseAnonKey)) { status("Add the Supabase URL and key to config.js first."); throw 0; }
+  const sb = DEMO ? null : supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey);
+  const REGIONS = ["India", "USA", "Other"];
+  const table = cfg.table || "rsvps";
+  let data = [], people = [], me = "", filter = "all", firstTime = false;
+
+  const fmt = d => new Date(d).toLocaleString(undefined, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+  function td(label, text, cls) { const c = document.createElement("td"); c.dataset.l = label; c.textContent = text ?? ""; if (cls) c.className = cls; return c; }
+  // India rule: an acceptance from India counts as declined, unless the couple changed it here.
+  const isAuto = r => r.attending && r.override_attending == null && r.region === "India";
+  const counts = r => r.override_attending ?? (r.attending && !isAuto(r));
+  function view(which) { for (const id of ["login", "notAllowed", "board"]) $(id).hidden = id !== which; }
+
+  function render() {
+    const acc = data.filter(counts), dec = data.filter(r => !counts(r));
+    const guests = acc.reduce((s, r) => s + (r.guest_count || 0), 0);
+    const tbr = $("regionRows"); tbr.innerHTML = "";
+    for (const reg of REGIONS) {
+      const rs = data.filter(r => (r.region || "Other") === reg), ra = rs.filter(counts);
+      const tr = document.createElement("tr");
+      tr.append(td("From", reg), td("Guests attending", ra.reduce((s, r) => s + (r.guest_count || 0), 0), "big"),
+        td("Accepted", ra.length), td("Declined", rs.length - ra.length), td("Replies", rs.length));
+      tbr.append(tr);
+    }
+    $("stats").innerHTML = "";
+    [["Guests attending", guests, "key"], ["Accepted", acc.length], ["Declined", dec.length], ["Replies", data.length]]
+      .forEach(([l, n, k]) => { const d = document.createElement("div"); d.className = "stat " + (k || ""); const b = document.createElement("b"); b.textContent = n; const s = document.createElement("span"); s.textContent = l; d.append(b, s); $("stats").append(d); });
+    const shown = filter === "yes" ? acc : filter === "no" ? dec : data;
+    const tb = $("rows"); tb.innerHTML = "";
+    if (!shown.length) { const tr = document.createElement("tr"); tr.append(td("", data.length ? "None in this list." : "No replies yet.")); tb.append(tr); }
+    for (const r of shown) {
+      const tr = document.createElement("tr");
+      tr.append(td("Received", fmt(r.created_at)), td("Name", r.full_name), td("From", r.region || "Other"),
+        replyCell(r), td("Guests", counts(r) ? r.guest_count : "–", "n"), td("Message", r.message));
+      const c = document.createElement("td"); const x = document.createElement("button");
+      x.className = "btn ghost del"; x.type = "button"; x.textContent = "Remove";
+      x.onclick = async () => {
+        if (x.dataset.sure !== "1") { x.dataset.sure = "1"; x.textContent = "Tap again to remove"; return; }
+        if (DEMO) { data = data.filter(d => d !== r); render(); return; }
+        const { error } = await sb.from(table).delete().eq("id", r.id);
+        if (error) status("Couldn’t remove that reply: " + error.message); else load();
+      };
+      c.append(x); tr.append(c); tb.append(tr);
+    }
+    renderPeople();
+  }
+
+  function replyCell(r) {
+    const c = td("Reply", counts(r) ? "Accepts" : "Declines", counts(r) ? "yes" : "no");
+    if (!r.attending) return c;                       // a guest who declined stays declined
+    const note = document.createElement("div"); note.className = "note";
+    note.textContent = isAuto(r) ? "Declined automatically (India). Guest answered: accepted, " + r.guest_count + "."
+      : r.override_attending === false ? "You marked this declined. Guest answered: accepted, " + r.guest_count + "."
+      : r.override_attending === true && r.region === "India" ? "You let this acceptance from India count." : "";
+    if (note.textContent) c.append(note);
+    if (r.region !== "India" && r.override_attending == null) return c;
+    const b = document.createElement("button"); b.type = "button"; b.className = "btn ghost del";
+    b.textContent = counts(r) ? "Count as declined" : "Count as accepted";
+    b.onclick = async () => {
+      const want = !counts(r);
+      // back to automatic when the choice matches what the rule would do anyway
+      const val = want === (r.attending && r.region !== "India") ? null : want;
+      if (!DEMO) {
+        const { error } = await sb.from(table).update({ override_attending: val }).eq("id", r.id);
+        if (error) { status("Couldn’t change that reply: " + error.message); return; }
+      }
+      r.override_attending = val; render();
+    };
+    c.append(b); return c;
+  }
+
+  function renderPeople() {
+    const ul = $("people"); ul.innerHTML = "";
+    for (const p of people) {
+      const li = document.createElement("li");
+      const em = document.createElement("span"); em.className = "em"; em.textContent = p.email + (p.email === me ? " (you)" : "");
+      const tools = document.createElement("span"); tools.className = "tools";
+      const lab = document.createElement("label"); lab.style.cssText = "display:flex;gap:6px;align-items:center;margin:0;font-size:15px";
+      const cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = p.notify !== false;
+      cb.onchange = async () => {
+        p.notify = cb.checked; if (DEMO) return;
+        const { error } = await sb.from("rsvp_admins").update({ notify: cb.checked }).eq("email", p.email);
+        $("peopleMsg").textContent = error ? "Couldn’t change that: " + error.message : "";
+      };
+      lab.append(cb, document.createTextNode("Email alerts")); tools.append(lab);
+      if (p.email !== me) {
+        const x = document.createElement("button"); x.className = "btn ghost del"; x.type = "button"; x.textContent = "Remove";
+        x.onclick = async () => {
+          if (x.dataset.sure !== "1") { x.dataset.sure = "1"; x.textContent = "Tap again to remove"; return; }
+          if (!DEMO) {
+            const { error } = await sb.from("rsvp_admins").delete().eq("email", p.email);
+            if (error) { $("peopleMsg").textContent = "Couldn’t remove: " + error.message; return; }
+          }
+          people = people.filter(q => q !== p); renderPeople();
+        };
+        tools.append(x);
+      }
+      li.append(em, tools); ul.append(li);
+    }
+  }
+
+  async function load() {
+    if (DEMO) { render(); return; }
+    status("Loading…");
+    const [{ data: rows, error }, { data: ppl, error: e2 }] = await Promise.all([
+      sb.from(table).select("*").order("created_at", { ascending: false }),
+      sb.from("rsvp_admins").select("email, notify").order("added_at")
+    ]);
+    if (error) { status("Couldn’t load replies: " + error.message); return; }
+    data = rows || []; people = ppl || [];
+    status(e2 ? "Couldn’t load the list of people: " + e2.message : "");
+    render();
+  }
+
+  async function show() {
+    if (DEMO) {
+      const ago = h => new Date(Date.now() - h * 3600e3).toISOString();
+      data = [
+        ["Anita Joseph", "India", true, 4, "Can't wait!", 2], ["Rahul Mehta", "India", true, 2, "", 5],
+        ["Grace Thomas", "India", false, 0, "So sorry to miss it. Blessings to you both.", 9], ["Vijay Kumar", "India", true, 3, "", 20],
+        ["Emily Carter", "USA", true, 2, "See you in San Francisco!", 1], ["Daniel Lee", "USA", true, 1, "", 7],
+        ["Sarah Kim", "USA", false, 0, "", 26], ["Oliver Brown", "Other", true, 2, "Flying in from London.", 30]
+      ].map(([full_name, region, attending, guest_count, message, h], i) => ({ id: i, full_name, region, attending, guest_count, message, created_at: ago(h) }))
+       .sort((a, b) => b.created_at.localeCompare(a.created_at));
+      me = "you@example.com";
+      people = [{ email: me, notify: true }, { email: "family.member@example.com", notify: true }, { email: "planner@example.com", notify: false }];
+      view("board"); $("demoNote").hidden = false; $("who").textContent = ""; render(); return;
+    }
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session) { view("login"); status(""); return; }
+    me = (session.user.email || "").toLowerCase();
+    const { data: ok, error } = await sb.rpc("is_rsvp_admin");
+    if (error || !ok) {
+      view("notAllowed");
+      $("notAllowedText").textContent = error ? "Couldn’t check access: " + error.message
+        : me + " isn’t on the list for this page yet. Ask Samuvel or Priyanka to add it, then refresh.";
+      return;
+    }
+    view("board"); $("who").textContent = "Signed in as " + me; load();
+  }
+
+  function setMode(isNew) {
+    firstTime = isNew;
+    $("tabIn").setAttribute("aria-pressed", String(!isNew)); $("tabNew").setAttribute("aria-pressed", String(isNew));
+    $("newHelp").hidden = !isNew; $("go").textContent = isNew ? "Set password and sign in" : "Sign in";
+    $("pw").autocomplete = isNew ? "new-password" : "current-password"; $("loginErr").hidden = true;
+  }
+  $("tabIn").onclick = () => setMode(false); $("tabNew").onclick = () => setMode(true);
+
+  $("login").addEventListener("submit", async e => {
+    e.preventDefault(); $("loginErr").hidden = true;
+    const email = $("email").value.trim().toLowerCase(), password = $("pw").value;
+    const fail = m => { $("loginErr").textContent = m; $("loginErr").hidden = false; };
+    if (firstTime) {
+      const { data: d, error } = await sb.auth.signUp({ email, password });
+      if (error) return fail(/registered|exists/i.test(error.message) ? "This email already has a password. Use Sign in." : error.message);
+      if (!d.session) return fail("Almost there: email confirmation is still switched on in Supabase, so sign-in can’t finish. Ask Priyanka to switch it off.");
+    } else {
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) return fail(/invalid/i.test(error.message) ? "Wrong email or password. New here? Use “First time here”." : error.message);
+    }
+    $("pw").value = ""; show();
+  });
+
+  $("addForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const email = $("newEmail").value.trim().toLowerCase();
+    if (!email) return;
+    if (people.some(p => p.email === email)) { $("peopleMsg").textContent = email + " is already on the list."; return; }
+    if (!DEMO) {
+      const { error } = await sb.from("rsvp_admins").insert({ email });
+      if (error) { $("peopleMsg").textContent = "Couldn’t add: " + error.message; return; }
+    }
+    people.push({ email, notify: true }); $("newEmail").value = "";
+    $("peopleMsg").textContent = "Added. Send them this page’s link: they choose “First time here” and set a password with " + email + ".";
+    renderPeople();
+  });
+
+  document.querySelectorAll(".filters .btn").forEach(b => b.onclick = () => {
+    filter = b.dataset.f;
+    document.querySelectorAll(".filters .btn").forEach(o => o.setAttribute("aria-pressed", String(o === b)));
+    render();
+  });
+  const signOut = async () => { if (DEMO) return; await sb.auth.signOut(); data = []; people = []; show(); };
+  $("out").onclick = signOut; $("out2").onclick = signOut;
+  $("refresh").onclick = load;
+  $("csv").onclick = () => {
+    const q = v => '"' + String(v ?? "").replace(/"/g, '""') + '"';
+    const lines = [["Received", "Name", "From", "Attending", "Guests", "Message", "Time zone"].map(q).join(",")]
+      .concat(data.map(r => [r.created_at, r.full_name, r.region || "Other", r.attending ? "yes" : "no", r.guest_count, r.message, r.time_zone].map(q).join(",")));
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob(["\ufeff" + lines.join("\n")], { type: "text/csv" }));
+    a.download = "rsvp-replies.csv"; a.click();
+  };
+  window.addEventListener("hashchange", () => location.reload());
+  show();
+}
+</script>
+</body>
+</html>
