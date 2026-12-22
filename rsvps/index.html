@@ -9,7 +9,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="../assets/icons/icon-192.png">
 <link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
 <title>RSVP replies</title>
-<link rel="stylesheet" href="../style.css?v=rsvp11">
+<link rel="stylesheet" href="../style.css?v=rsvp12">
 <style>
   body{display:block;overflow:auto;background:var(--paper) url(../assets/paper-1080.jpg) center top/cover fixed;min-height:100vh}
   .wrap{max-width:980px;margin:0 auto;padding:28px 18px 60px}
@@ -77,11 +77,7 @@
 
   <form id="login" hidden>
     <p class="muted">Private. Only for Samuvel, Priyanka and the people they add.</p>
-    <div class="tabs" role="group" aria-label="Sign in or set a password">
-      <button type="button" id="tabIn" aria-pressed="true">Sign in</button>
-      <button type="button" id="tabNew" aria-pressed="false">First time here</button>
-    </div>
-    <p class="muted" id="newHelp" hidden style="font-size:15px">Use the email you were added with, and choose a password.</p>
+    <p class="muted" style="font-size:15px">Use the email and password Priyanka set up for you.</p>
     <label for="email">Email</label><input id="email" type="email" autocomplete="username" required>
     <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" minlength="6" required>
     <p class="err" id="loginErr" hidden></p>
@@ -135,7 +131,7 @@
   </div>
   <p class="muted" id="status"></p>
 </div>
-<script src="../config.js?v=rsvp11"></script>
+<script src="../config.js?v=rsvp12"></script>
 <script src="../assets/vendor/supabase.js"></script>
 <script>
 {
@@ -146,7 +142,7 @@
   const sb = DEMO ? null : supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey);
   const REGIONS = ["India", "USA", "Other"];
   const table = cfg.table || "rsvps";
-  let data = [], people = [], me = "", filter = "all", firstTime = false;
+  let data = [], people = [], me = "", filter = "all";
 
   const fmt = d => new Date(d).toLocaleString(undefined, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
   function td(label, text, cls) { const c = document.createElement("td"); c.dataset.l = label; c.textContent = text ?? ""; if (cls) c.className = cls; return c; }
@@ -283,26 +279,12 @@
     view("board"); $("who").textContent = "Signed in as " + me; load();
   }
 
-  function setMode(isNew) {
-    firstTime = isNew;
-    $("tabIn").setAttribute("aria-pressed", String(!isNew)); $("tabNew").setAttribute("aria-pressed", String(isNew));
-    $("newHelp").hidden = !isNew; $("go").textContent = isNew ? "Set password and sign in" : "Sign in";
-    $("pw").autocomplete = isNew ? "new-password" : "current-password"; $("loginErr").hidden = true;
-  }
-  $("tabIn").onclick = () => setMode(false); $("tabNew").onclick = () => setMode(true);
-
   $("login").addEventListener("submit", async e => {
     e.preventDefault(); $("loginErr").hidden = true;
     const email = $("email").value.trim().toLowerCase(), password = $("pw").value;
     const fail = m => { $("loginErr").textContent = m; $("loginErr").hidden = false; };
-    if (firstTime) {
-      const { data: d, error } = await sb.auth.signUp({ email, password });
-      if (error) return fail(/registered|exists/i.test(error.message) ? "This email already has a password. Use Sign in." : error.message);
-      if (!d.session) return fail("Almost there: email confirmation is still switched on in Supabase, so sign-in can’t finish. Ask Priyanka to switch it off.");
-    } else {
-      const { error } = await sb.auth.signInWithPassword({ email, password });
-      if (error) return fail(/invalid/i.test(error.message) ? "Wrong email or password. New here? Use “First time here”." : error.message);
-    }
+    const { error } = await sb.auth.signInWithPassword({ email, password });
+    if (error) return fail(/invalid/i.test(error.message) ? "Wrong email or password." : error.message);
     $("pw").value = ""; show();
   });
 
@@ -316,7 +298,7 @@
       if (error) { $("peopleMsg").textContent = "Couldn’t add: " + error.message; return; }
     }
     people.push({ email, notify: true }); $("newEmail").value = "";
-    $("peopleMsg").textContent = "Added. Send them this page’s link: they choose “First time here” and set a password with " + email + ".";
+    $("peopleMsg").textContent = "Added. One more step: in Supabase, open Authentication › Users › Add user › Create new user, enter " + email + " with a password and tick Auto Confirm. Then send them this page’s link and that password.";
     renderPeople();
   });
 
