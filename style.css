@@ -26,10 +26,20 @@ body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--serif);
 
 /* ---------- opening ---------- */
 /* the cover sits above the film until the film's first frame is drawn */
-.opening{z-index:2;background:url(assets/cover-1080.jpg) center/100% 100% no-repeat}
+.opening{z-index:2;background:url(assets/cover-1080b.jpg) center/100% 100% no-repeat}
 .opening.leaving{opacity:0;transition:opacity .35s ease;pointer-events:none}
 .open-btn{all:unset;position:absolute;inset:0;cursor:pointer}
 .open-btn:focus-visible{outline:1px solid var(--gold);outline-offset:-3cqw}
+/* a soft golden pulse from the ring on the door handles, so guests know where to tap */
+.open-btn::before,.open-btn::after{content:"";position:absolute;left:39.35%;top:63.33%;width:10.6%;aspect-ratio:1;
+  border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}
+.open-btn::before{box-shadow:0 0 0 .55vmin rgba(222,178,90,.95),0 0 3vmin 1vmin rgba(255,224,150,.75),inset 0 0 2.5vmin .6vmin rgba(255,230,170,.6);
+  animation:doorPulse 2s ease-out infinite}
+.open-btn::after{background:radial-gradient(circle,rgba(255,240,200,.85) 0,rgba(255,228,165,.45) 38%,rgba(255,226,160,0) 70%);
+  width:20%;mix-blend-mode:screen;animation:doorGlow 2s ease-in-out infinite}
+@keyframes doorPulse{0%{transform:translate(-50%,-50%) scale(1);opacity:.95}75%,100%{transform:translate(-50%,-50%) scale(2.2);opacity:0}}
+@keyframes doorGlow{0%,100%{opacity:.4}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.open-btn::before{animation:none;opacity:.8}.open-btn::after{animation:none;opacity:.7}}
 
 /* ---------- film ---------- */
 .film{background:var(--paper)}
