@@ -27,6 +27,7 @@ body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--serif);
 /* ---------- opening ---------- */
 /* the cover sits above the film until the film's first frame is drawn */
 .opening{z-index:2;background:url(assets/cover-1080.jpg) center/100% 100% no-repeat}
+.opening.leaving{opacity:0;transition:opacity .35s ease;pointer-events:none}
 .open-btn{all:unset;position:absolute;inset:0;cursor:pointer}
 .open-btn:focus-visible{outline:1px solid var(--gold);outline-offset:-3cqw}
 

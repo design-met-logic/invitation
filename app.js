@@ -39,7 +39,9 @@
     if (filmStarted) return;
     filmStarted = true;
     film.classList.add("playing");
-    opening.hidden = true;
+    // the cover's words fade out quickly over the moving film
+    opening.classList.add("leaving");
+    setTimeout(() => { opening.hidden = true; }, 380);
   }
   function onFirstFrame() {
     if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(() => revealFilm());
